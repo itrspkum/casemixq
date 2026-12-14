@@ -42,9 +42,7 @@ class ClaimPurification extends Model
         'verifier_notes',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'sep_issue_date' => 'date',
             'is_duplicate' => 'boolean',
             'is_incomplete' => 'boolean',
@@ -54,7 +52,6 @@ class ClaimPurification extends Model
             'recommendations' => 'array',
             'verified_at' => 'datetime',
         ];
-    }
 
     public function claim(): BelongsTo
     {

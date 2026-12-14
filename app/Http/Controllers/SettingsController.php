@@ -74,12 +74,7 @@ class SettingsController extends Controller
             SystemSetting::setValue('external_ai_api_key', $validated['external_ai_api_key'], 'ai', true);
         }
 
-        $audit->log(
-            action: 'system_settings_updated',
-            entityType: 'SystemSetting',
-            description: 'Pengaturan Rumah Sakit, AI Engine & Keamanan diperbarui.',
-            request: $request,
-        );
+        $audit->log('system_settings_updated', 'SystemSetting', null, null, 'Pengaturan Rumah Sakit, AI Engine & Keamanan diperbarui.', null, null, null, $request);
 
         return back()->with('success', 'Pengaturan sistem dan AI Engine berhasil disimpan.');
     }
@@ -105,13 +100,7 @@ class SettingsController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        $audit->log(
-            action: 'user_created',
-            entityType: 'User',
-            entityId: $user->id,
-            description: "Pengguna baru {$user->name} ({$user->email}) ditambahkan.",
-            request: $request,
-        );
+        $audit->log('user_created', 'User', $user->id, null, "Pengguna baru {$user->name} ({$user->email}) ditambahkan.", null, null, null, $request);
 
         return back()->with('success', 'Pengguna baru berhasil ditambahkan.');
     }
@@ -138,12 +127,7 @@ class SettingsController extends Controller
 
         Storage::disk('local')->put($filename, json_encode($snapshot, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 
-        $audit->log(
-            action: 'database_backup_created',
-            entityType: 'Backup',
-            description: "Backup snapshot dibuat di penyimpanan privat: {$filename}.",
-            request: $request,
-        );
+        $audit->log('database_backup_created', 'Backup', null, null, "Backup snapshot dibuat di penyimpanan privat: {$filename}.", null, null, null, $request);
 
         return back()->with('success', "Backup privat berhasil dibuat: {$filename}");
     }

@@ -116,7 +116,7 @@
                 <thead><tr><th>Nama</th><th>Role</th><th>Unit</th></tr></thead>
                 <tbody>
                     @foreach($users as $u)
-                        <tr><td>{{ $u->name }}<br><small class="text-muted">{{ $u->email }}</small></td><td><span class="badge bg-primary-subtle text-primary">{{ $u->role?->display_name }}</span></td><td>{{ $u->unit_kerja }}</td></tr>
+                        <tr><td>{{ $u->name }}<br><small class="text-muted">{{ $u->email }}</small></td><td><span class="badge bg-primary-subtle text-primary">{{ optional($u->role)->display_name }}</span></td><td>{{ $u->unit_kerja }}</td></tr>
                     @endforeach
                 </tbody>
             </table>
@@ -132,7 +132,7 @@
                         @foreach($auditLogs as $log)
                             <tr>
                                 <td class="text-muted">{{ $log->created_at->format('d/m H:i') }}</td>
-                                <td>{{ $log->user?->name ?? 'System' }}</td>
+                                <td>{{ optional($log->user)->name ?? 'System' }}</td>
                                 <td><code>{{ $log->action }}</code></td>
                                 <td>{{ $log->description }}</td>
                             </tr>

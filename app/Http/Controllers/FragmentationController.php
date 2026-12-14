@@ -140,7 +140,7 @@ class FragmentationController extends Controller
             ->orderBy('id');
 
         if ($request->filled('search')) {
-            $rawSearch = trim((string) $request->string('search'));
+            $rawSearch = trim((string) (string) $request->input('search'));
             $likeSearch = '%'.mb_strtolower($rawSearch).'%';
             $hashSearch = $calculator->hashIdentifier($rawSearch);
 
@@ -158,35 +158,42 @@ class FragmentationController extends Controller
             });
         }
         if ($request->filled('date_from')) {
-            $visitsQuery->whereDate('service_date', '>=', $request->string('date_from')->toString());
+            $visitsQuery->whereDate('service_date', '>=', (string) $request->input('date_from'));
         }
         if ($request->filled('date_to')) {
-            $visitsQuery->whereDate('service_date', '<=', $request->string('date_to')->toString());
+            $visitsQuery->whereDate('service_date', '<=', (string) $request->input('date_to'));
         }
         if ($request->filled('poli')) {
-            $visitsQuery->where('poli_name', $request->string('poli')->toString());
+            $visitsQuery->where('poli_name', (string) $request->input('poli'));
         }
         if ($request->filled('doctor')) {
-            $visitsQuery->where('dpjp_name', $request->string('doctor')->toString());
+            $visitsQuery->where('dpjp_name', (string) $request->input('doctor'));
         }
         if ($request->filled('diagnosis')) {
-            $visitsQuery->where('primary_icd10', $request->string('diagnosis')->toString());
+            $visitsQuery->where('primary_icd10', (string) $request->input('diagnosis'));
         }
         if ($request->filled('gap_range')) {
-            $gapRange = $request->string('gap_range')->toString();
-            match ($gapRange) {
-                '0_3' => $visitsQuery->whereBetween('days_since_previous', [0, 3]),
-                '4_7' => $visitsQuery->whereBetween('days_since_previous', [4, 7]),
-                'le_7' => $visitsQuery->whereBetween('days_since_previous', [0, 7]),
-                'gt_7' => $visitsQuery->where('days_since_previous', '>', 7),
-                default => null,
-            };
+            $gapRange = (string) $request->input('gap_range');
+            switch ($gapRange) {
+                case '0_3':
+                    $visitsQuery->whereBetween('days_since_previous', [0, 3]);
+                    break;
+                case '4_7':
+                    $visitsQuery->whereBetween('days_since_previous', [4, 7]);
+                    break;
+                case 'le_7':
+                    $visitsQuery->whereBetween('days_since_previous', [0, 7]);
+                    break;
+                case 'gt_7':
+                    $visitsQuery->where('days_since_previous', '>', 7);
+                    break;
+            }
         }
         if ($request->filled('status_color')) {
-            $visitsQuery->where('status_color', $request->string('status_color')->toString());
+            $visitsQuery->where('status_color', (string) $request->input('status_color'));
         }
         if ($request->filled('verification_status')) {
-            $verStatus = $request->string('verification_status')->toString();
+            $verStatus = (string) $request->input('verification_status');
             $visitsQuery->whereHas('episode', fn ($q) => $q->where('verification_status', $verStatus));
         }
 
@@ -273,7 +280,7 @@ class FragmentationController extends Controller
 
         FragmentationStatusLog::create([
             'episode_id' => $episode->id,
-            'user_id' => $request->user()?->id,
+            'user_id' => optional($request->user())->id,
             'officer_name' => $validated['officer_name'],
             'old_status' => $oldStatus,
             'new_status' => $validated['verification_status'],
@@ -282,19 +289,10 @@ class FragmentationController extends Controller
             'supporting_documents' => $docs,
         ]);
 
-        $audit->log(
-            action: 'fragmentation_followup_updated',
-            entityType: 'FragmentationEpisode',
-            entityId: $episode->id,
-            noSep: $episode->visits()->value('no_sep'),
-            description: "Status verifikasi episode {$episode->episode_code} diubah dari {$oldStatus} ke {$validated['verification_status']} oleh {$validated['officer_name']}.",
-            oldValues: ['verification_status' => $oldStatus],
-            newValues: [
+        $audit->log('fragmentation_followup_updated', 'FragmentationEpisode', $episode->id, $episode->visits()->value('no_sep'), "Status verifikasi episode {$episode->episode_code} diubah dari {$oldStatus} ke {$validated['verification_status']} oleh {$validated['officer_name']}.", ['verification_status' => $oldStatus], [
                 'verification_status' => $validated['verification_status'],
                 'verification_result' => $validated['verification_result'] ?? null,
-            ],
-            request: $request,
-        );
+            ], null, $request);
 
         return back()->with('success', 'Tindak lanjut verifikasi fragmentasi berhasil disimpan ke riwayat audit.');
     }
@@ -319,13 +317,7 @@ class FragmentationController extends Controller
         $analysis = $aiService->analyzeEpisode($episode, $episode->visits, $episode->bpjs_context ?? []);
         $episode->update(['ai_analysis' => $analysis]);
 
-        $audit->log(
-            action: 'fragmentation_ai_regenerated',
-            entityType: 'FragmentationEpisode',
-            entityId: $episode->id,
-            description: "Analisis AI episode fragmentasi {$episode->episode_code} diperbarui.",
-            request: $request,
-        );
+        $audit->log('fragmentation_ai_regenerated', 'FragmentationEpisode', $episode->id, null, "Analisis AI episode fragmentasi {$episode->episode_code} diperbarui.", null, null, null, $request);
 
         return back()->with('success', 'Analisis AI berbasis data aktual berhasil diperbarui.');
     }
@@ -337,13 +329,7 @@ class FragmentationController extends Controller
     ): RedirectResponse {
         $summary = $detectionService->rebuildAll();
 
-        $audit->log(
-            action: 'fragmentation_reanalyzed_all',
-            entityType: 'FragmentationEpisode',
-            description: "Deteksi ulang seluruh data Rawat Jalan selesai ({$summary['evaluated_claims']} kunjungan dievaluasi, {$summary['visits_red']} berindikasi merah).",
-            newValues: $summary,
-            request: $request,
-        );
+        $audit->log('fragmentation_reanalyzed_all', 'FragmentationEpisode', null, null, "Deteksi ulang seluruh data Rawat Jalan selesai ({$summary['evaluated_claims']} kunjungan dievaluasi, {$summary['visits_red']} berindikasi merah).", null, $summary, null, $request);
 
         return back()->with('success', "Deteksi ulang selesai: {$summary['evaluated_claims']} kunjungan dievaluasi, {$summary['visits_red']} kunjungan berindikasi fragmentasi ≤ 7 hari.");
     }
@@ -352,7 +338,7 @@ class FragmentationController extends Controller
     {
         $notification->update([
             'is_read' => true,
-            'read_by' => $request->user()?->id,
+            'read_by' => optional($request->user())->id,
             'read_at' => now(),
         ]);
 
@@ -363,13 +349,7 @@ class FragmentationController extends Controller
     {
         $filters = $request->only(['date_from', 'date_to', 'status_color', 'diagnosis', 'poli']);
 
-        $audit->log(
-            action: 'fragmentation_report_excel',
-            entityType: 'FragmentationEpisode',
-            description: 'Laporan Excel Klaim Fragmentasi BPJS diunduh.',
-            newValues: $filters,
-            request: $request,
-        );
+        $audit->log('fragmentation_report_excel', 'FragmentationEpisode', null, null, 'Laporan Excel Klaim Fragmentasi BPJS diunduh.', null, $filters, null, $request);
 
         $filename = 'Laporan_Klaim_Fragmentasi_BPJS_'.now()->format('Ymd_His').'.xlsx';
 
@@ -422,13 +402,7 @@ class FragmentationController extends Controller
             'potential_value' => (float) $visits->where('status_color', 'red')->sum('claim_value'),
         ];
 
-        $audit->log(
-            action: 'fragmentation_report_pdf',
-            entityType: 'FragmentationEpisode',
-            description: 'Laporan PDF Klaim Fragmentasi BPJS diunduh.',
-            newValues: $filters,
-            request: $request,
-        );
+        $audit->log('fragmentation_report_pdf', 'FragmentationEpisode', null, null, 'Laporan PDF Klaim Fragmentasi BPJS diunduh.', null, $filters, null, $request);
 
         $pdf = Pdf::loadView('fragmentation.pdf', compact('summary', 'visits', 'episodes', 'filters'))
             ->setPaper('a4', 'landscape');

@@ -9,9 +9,12 @@ use Illuminate\Support\Collection;
 
 class OptimizationStrategyEngine
 {
-    public function __construct(
-        protected AiEngineService $aiEngine,
-    ) {}
+    protected AiEngineService $aiEngine;
+
+    public function __construct(AiEngineService $aiEngine)
+    {
+        $this->aiEngine = $aiEngine;
+    }
 
     public function generateForImport(CasemixImport $import): void
     {
@@ -26,16 +29,16 @@ class OptimizationStrategyEngine
         $totalClaims = $claims->count();
         $totalClaimValue = (float) $claims->sum('claim_value');
         $totalTarifRs = (float) $claims->sum('tarif_rs');
-        $approvedValue = (float) $claims->sum(fn ($c) => $c->financialAnalysis?->approved_value ?? 0);
+        $approvedValue = (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->approved_value ?? 0);
         $actualPendingClaims = $claims->where('claim_status', 'pending_actual');
         $actualPendingValue = (float) $actualPendingClaims->sum('claim_value');
         $rejectedValue = (float) $claims->where('claim_status', 'rejected')->sum('claim_value');
-        $potentialLoss = (float) $claims->sum(fn ($c) => $c->financialAnalysis?->potential_revenue_loss ?? 0);
-        $conservativeOpt = (float) $claims->sum(fn ($c) => $c->financialAnalysis?->conservative_optimization ?? 0);
-        $moderateOpt = (float) $claims->sum(fn ($c) => $c->financialAnalysis?->moderate_optimization ?? 0);
-        $potentialOpt = (float) $claims->sum(fn ($c) => $c->financialAnalysis?->potential_after_verification ?? 0);
+        $potentialLoss = (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->potential_revenue_loss ?? 0);
+        $conservativeOpt = (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->conservative_optimization ?? 0);
+        $moderateOpt = (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->moderate_optimization ?? 0);
+        $potentialOpt = (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->potential_after_verification ?? 0);
 
-        $highRiskClaims = $claims->filter(fn ($c) => in_array($c->riskAssessment?->risk_category, ['TINGGI', 'SANGAT_TINGGI'], true));
+        $highRiskClaims = $claims->filter(fn ($c) => in_array(optional($c->riskAssessment)->risk_category, ['TINGGI', 'SANGAT_TINGGI'], true));
         $undercodingRecs = $claims->flatMap->recommendations->filter(fn ($r) => str_contains($r->issue_type, 'undercoding') || str_contains($r->issue_type, 'prosedur') || str_contains($r->issue_type, 'severity'));
 
         $strategies = [];
@@ -60,7 +63,7 @@ class OptimizationStrategyEngine
 
         // 2. SEVERITY LEVEL
         $sev1HighLos = $claims->filter(fn ($c) => $c->jenis_pelayanan === 'RI' && (int) $c->severity_level === 1 && (int) $c->los_days >= 5)->count();
-        $sevUpgradeCandidates = $claims->filter(fn ($c) => $c->grouping?->suggested_severity_level > $c->severity_level);
+        $sevUpgradeCandidates = $claims->filter(fn ($c) => optional($c->grouping)->suggested_severity_level > $c->severity_level);
         $strategies[] = [
             'strategy_dimension' => 'severity_level',
             'title' => 'Evaluasi Kepatuhan Dokumentasi Komorbiditas & Severity Level',
@@ -70,7 +73,7 @@ class OptimizationStrategyEngine
             'responsible_unit' => 'Tim Casemix & Medical Coder',
             'priority' => 'TINGGI',
             'target_days' => 14,
-            'estimated_financial_impact' => round((float) $sevUpgradeCandidates->sum(fn ($c) => $c->financialAnalysis?->potential_after_verification ?? 0), 2),
+            'estimated_financial_impact' => round((float) $sevUpgradeCandidates->sum(fn ($c) => optional($c->financialAnalysis)->potential_after_verification ?? 0), 2),
             'affected_claims_count' => max($sev1HighLos, $sevUpgradeCandidates->count()),
         ];
 
@@ -90,7 +93,7 @@ class OptimizationStrategyEngine
         ];
 
         // 4. DOKUMENTASI MEDIS
-        $needDocCount = $claims->filter(fn ($c) => ! $c->has_medical_record_attached && ($c->riskAssessment?->pending_risk_score ?? 0) >= 31)->count();
+        $needDocCount = $claims->filter(fn ($c) => ! $c->has_medical_record_attached && (optional($c->riskAssessment)->pending_risk_score ?? 0) >= 31)->count();
         $strategies[] = [
             'strategy_dimension' => 'dokumentasi_medis',
             'title' => 'Penguatan Kelengkapan Resume Medis & Dokumen Penunjang',
@@ -120,7 +123,7 @@ class OptimizationStrategyEngine
         ];
 
         // 6. POLA PENDING
-        $topPendingTypes = $claims->groupBy(fn ($c) => $c->riskAssessment?->primary_pending_type ?? 'pending_resume_medis')
+        $topPendingTypes = $claims->groupBy(fn ($c) => optional($c->riskAssessment)->primary_pending_type ?? 'pending_resume_medis')
             ->map(fn (Collection $g, $k) => ['type' => PendingPredictionEngine::CATEGORIES[$k] ?? $k, 'count' => $g->count()])
             ->sortByDesc('count')->take(5)->values()->all();
         $strategies[] = [
@@ -141,7 +144,7 @@ class OptimizationStrategyEngine
             ->map(fn (Collection $g, $p) => [
                 'poli' => $p,
                 'claims' => $g->count(),
-                'avg_risk' => round((float) $g->avg(fn ($c) => $c->riskAssessment?->pending_risk_score ?? 0), 1),
+                'avg_risk' => round((float) $g->avg(fn ($c) => optional($c->riskAssessment)->pending_risk_score ?? 0), 1),
                 'value' => (float) $g->sum('claim_value'),
             ])->sortByDesc('claims')->take(5)->values()->all();
         $strategies[] = [
@@ -162,7 +165,7 @@ class OptimizationStrategyEngine
             ->map(fn (Collection $g, $d) => [
                 'dpjp' => $d,
                 'claims' => $g->count(),
-                'high_risk' => $g->filter(fn ($c) => ($c->riskAssessment?->pending_risk_score ?? 0) >= 61)->count(),
+                'high_risk' => $g->filter(fn ($c) => (optional($c->riskAssessment)->pending_risk_score ?? 0) >= 61)->count(),
             ])->sortByDesc('high_risk')->take(5)->values()->all();
         $strategies[] = [
             'strategy_dimension' => 'analisis_dokter',
@@ -203,7 +206,7 @@ class OptimizationStrategyEngine
             'responsible_unit' => 'Unit Pendaftaran & Verifikator Rawat Jalan',
             'priority' => 'RENDAH',
             'target_days' => 30,
-            'estimated_financial_impact' => round((float) $rjClaims->sum(fn ($c) => $c->financialAnalysis?->potential_after_verification ?? 0), 2),
+            'estimated_financial_impact' => round((float) $rjClaims->sum(fn ($c) => optional($c->financialAnalysis)->potential_after_verification ?? 0), 2),
             'affected_claims_count' => $rjClaims->count(),
         ];
 

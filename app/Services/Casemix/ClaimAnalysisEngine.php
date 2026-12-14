@@ -36,16 +36,16 @@ class ClaimAnalysisEngine
         $hasMcc = false;
         foreach ($secondaryCodes as $sec) {
             $secRef = $codingLookup->get('ICD10:'.strtoupper($sec));
-            if ($secRef?->is_mcc) {
+            if (optional($secRef)->is_mcc) {
                 $hasMcc = true;
             }
-            if ($secRef?->is_cc) {
+            if (optional($secRef)->is_cc) {
                 $hasCc = true;
             }
         }
         foreach ($procedureCodes as $proc) {
             $procRef = $codingLookup->get('ICD9CM:'.strtoupper($proc));
-            if ($procRef?->is_mcc) {
+            if (optional($procRef)->is_mcc) {
                 $hasMcc = true;
             }
         }
@@ -315,7 +315,7 @@ class ClaimAnalysisEngine
         string $recommendation,
         ?float $financialImpact,
         int $confidence,
-        string $assignedUnit,
+        string $assignedUnit
     ): array {
         return [
             'claim_id' => $claim->id,
@@ -352,11 +352,17 @@ class ClaimAnalysisEngine
         if (! preg_match('/^([A-Z]-\d+-\d+-)(I|II|III|0)$/', $inacbg, $m)) {
             return null;
         }
-        $targetRoman = match (min(3, max(1, $targetSeverity))) {
-            3 => 'III',
-            2 => 'II',
-            default => 'I',
-        };
+        switch (min(3, max(1, $targetSeverity))) {
+            case 3:
+                $targetRoman = 'III';
+                break;
+            case 2:
+                $targetRoman = 'II';
+                break;
+            default:
+                $targetRoman = 'I';
+                break;
+        }
         $targetCode = $m[1].$targetRoman;
         $targetRef = $this->findReferenceTariff($tariffLookup, $targetCode, $claim->kelas_rawat, min(3, $targetSeverity));
         if (! $targetRef) {

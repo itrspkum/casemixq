@@ -301,21 +301,39 @@
             <tbody>
                 @forelse($visits as $idx => $visit)
                     @php
-                        $rowClass = match($visit->status_color) {
-                            'red' => 'table-danger',
-                            'yellow' => 'table-warning',
-                            default => '',
-                        };
-                        $badgeClass = match($visit->status_color) {
-                            'red' => 'bg-danger text-white',
-                            'yellow' => 'bg-warning text-dark',
-                            default => 'bg-success text-white',
-                        };
-                        $statusTitle = match($visit->status_color) {
-                            'red' => 'MERAH — Indikasi Fragmentasi',
-                            'yellow' => 'KUNING — Perlu Verifikasi',
-                            default => 'HIJAU — Tidak Terindikasi',
-                        };
+                        switch ($visit->status_color) {
+                            case 'red':
+                                $rowClass = 'table-danger';
+                                break;
+                            case 'yellow':
+                                $rowClass = 'table-warning';
+                                break;
+                            default:
+                                $rowClass = '';
+                                break;
+                        }
+                        switch ($visit->status_color) {
+                            case 'red':
+                                $badgeClass = 'bg-danger text-white';
+                                break;
+                            case 'yellow':
+                                $badgeClass = 'bg-warning text-dark';
+                                break;
+                            default:
+                                $badgeClass = 'bg-success text-white';
+                                break;
+                        }
+                        switch ($visit->status_color) {
+                            case 'red':
+                                $statusTitle = 'MERAH — Indikasi Fragmentasi';
+                                break;
+                            case 'yellow':
+                                $statusTitle = 'KUNING — Perlu Verifikasi';
+                                break;
+                            default:
+                                $statusTitle = 'HIJAU — Tidak Terindikasi';
+                                break;
+                        }
                     @endphp
                     <tr class="{{ $rowClass }}">
                         <td>{{ $visits->firstItem() + $idx }}</td>
@@ -339,9 +357,9 @@
                             <small class="text-muted">{{ $visit->poli_name ?: 'Poli -' }} | {{ $visit->dpjp_name ?: 'DPJP -' }}</small>
                         </td>
                         <td>
-                            <div class="fw-semibold">{{ $visit->service_date?->format('d/m/Y') ?? '-' }}</div>
+                            <div class="fw-semibold">{{ optional($visit->service_date)->format('d/m/Y') ?? '-' }}</div>
                             @if($visit->previous_no_sep)
-                                <small class="text-muted">Sblm: {{ $visit->previous_service_date?->format('d/m/Y') ?? '-' }}</small>
+                                <small class="text-muted">Sblm: {{ optional($visit->previous_service_date)->format('d/m/Y') ?? '-' }}</small>
                             @endif
                         </td>
                         <td>

@@ -99,16 +99,16 @@
                             <tr>
                                 <td>
                                     <a href="{{ route('analysis.show', $item->claim_id) }}" class="fw-bold text-decoration-none">{{ $item->no_sep }}</a>
-                                    <div class="text-muted" style="font-size:0.75rem;">ICD-10: {{ $item->claim?->primary_icd10 ?: '-' }}</div>
+                                    <div class="text-muted" style="font-size:0.75rem;">ICD-10: {{ optional($item->claim)->primary_icd10 ?: '-' }}</div>
                                 </td>
                                 <td>
-                                    <div class="fw-bold text-danger">{{ $item->sep_issue_date?->format('d/m/Y') ?? '-' }}</div>
+                                    <div class="fw-bold text-danger">{{ optional($item->sep_issue_date)->format('d/m/Y') ?? '-' }}</div>
                                     <span class="badge bg-danger-subtle text-danger">{{ $item->holiday_name ?: $item->holiday_type }}</span>
                                 </td>
                                 <td>
-                                    <span class="badge bg-{{ $item->claim?->jenis_pelayanan === 'RI' ? 'primary' : 'info' }}">{{ $item->claim?->jenis_pelayanan ?: '-' }}</span>
-                                    <div class="fw-semibold">{{ $item->claim?->poli_name ?: '-' }}</div>
-                                    <small class="text-muted">{{ $item->claim?->dpjp_name ?: '-' }}</small>
+                                    <span class="badge bg-{{ optional($item->claim)->jenis_pelayanan === 'RI' ? 'primary' : 'info' }}">{{ optional($item->claim)->jenis_pelayanan ?: '-' }}</span>
+                                    <div class="fw-semibold">{{ optional($item->claim)->poli_name ?: '-' }}</div>
+                                    <small class="text-muted">{{ optional($item->claim)->dpjp_name ?: '-' }}</small>
                                 </td>
                                 <td style="max-width:260px;">
                                     @foreach(($item->recommendations ?? []) as $rec)

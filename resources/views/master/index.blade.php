@@ -79,13 +79,13 @@
                                     <small class="text-muted">{{ $u->email }}</small>
                                 </td>
                                 <td>
-                                    <span class="badge bg-primary-subtle text-primary">{{ $u->role?->display_name ?? '-' }}</span>
+                                    <span class="badge bg-primary-subtle text-primary">{{ optional($u->role)->display_name ?? '-' }}</span>
                                     <div class="text-muted" style="font-size:0.75rem;">{{ $u->unit_kerja ?: '-' }}</div>
                                 </td>
                                 <td>
                                     <span class="badge bg-{{ $u->is_active ? 'success' : 'secondary' }}">{{ $u->is_active ? 'Aktif' : 'Nonaktif' }}</span>
                                 </td>
-                                <td class="text-muted">{{ $u->last_login_at?->format('d/m/Y H:i') ?? 'Belum pernah' }}</td>
+                                <td class="text-muted">{{ optional($u->last_login_at)->format('d/m/Y H:i') ?? 'Belum pernah' }}</td>
                                 <td>
                                     @if(auth()->user()->hasRole(['admin', 'casemix']))
                                         <form method="POST" action="{{ route('master.users.update', $u) }}" class="d-flex flex-wrap gap-1 align-items-center mb-1">

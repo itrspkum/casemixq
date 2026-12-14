@@ -11,7 +11,7 @@ class FragmentationDayCalculator
      * Hitung selisih hari kalender antara tanggal kunjungan pertama/sebelumnya
      * dan tanggal kunjungan berikutnya (berdasarkan tanggal kalender, bukan jam).
      */
-    public function diffCalendarDays(CarbonInterface|string|null $previousDate, CarbonInterface|string|null $nextDate): ?int
+    public function diffCalendarDays($previousDate, $nextDate): ?int
     {
         if (blank($previousDate) || blank($nextDate)) {
             return null;

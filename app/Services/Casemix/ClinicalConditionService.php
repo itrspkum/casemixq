@@ -190,8 +190,8 @@ class ClinicalConditionService
                 'compliant_count' => $complianceBreakdown['Sesuai PNPK & Dagger-Asterisk'],
                 'pairing_issue_count' => $complianceBreakdown['Perlu Lengkapi Kode Pasangan'],
                 'ri_justification_count' => $complianceBreakdown['Perlu Justifikasi Rawat Inap'],
-                'ri_count' => $cases->where(fn ($c) => $c['claim']->jenis_pelayanan === 'RI')->count(),
-                'rj_count' => $cases->where(fn ($c) => $c['claim']->jenis_pelayanan === 'RJ')->count(),
+                'ri_count' => $cases->filter(fn ($c) => $c['claim']->jenis_pelayanan === 'RI')->count(),
+                'rj_count' => $cases->filter(fn ($c) => $c['claim']->jenis_pelayanan === 'RJ')->count(),
             ],
         ];
     }
@@ -437,7 +437,7 @@ class ClinicalConditionService
                 'patient_masked' => $ordered->first()->patient_name_masked ?: ($ordered->first()->no_peserta_masked ?: 'Pasien'),
                 'no_peserta_masked' => $ordered->first()->no_peserta_masked ?: '-',
                 'count' => $ordered->count(),
-                'dates' => $ordered->map(fn ($c) => $c->service_date?->format('d/m/Y') ?? '-')->implode(', '),
+                'dates' => $ordered->map(fn ($c) => optional($c->service_date)->format('d/m/Y') ?? '-')->implode(', '),
                 'seps' => $ordered->pluck('no_sep')->implode(', '),
                 'category' => $isSerial ? 'Terapi Serial Terjadwal' : 'Pengulangan Non-Serial (Perlu Validasi)',
                 'claims' => $ordered,

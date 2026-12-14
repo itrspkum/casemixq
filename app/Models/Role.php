@@ -14,12 +14,9 @@ class Role extends Model
         'permissions',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'permissions' => 'array',
         ];
-    }
 
     public function users(): HasMany
     {

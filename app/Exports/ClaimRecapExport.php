@@ -4,18 +4,21 @@ namespace App\Exports;
 
 use App\Services\Casemix\ClaimRecapService;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class ClaimRecapExport implements Export, WithMultipleSheets
+class ClaimRecapExport implements WithMultipleSheets
 {
-    public function __construct(
-        protected ClaimRecapService $service,
-        protected array $filters = [],
-    ) {}
+    protected ClaimRecapService $service;
+    protected array $filters;
+
+    public function __construct(ClaimRecapService $service, array $filters = [])
+    {
+        $this->service = $service;
+        $this->filters = $filters;
+    }
 
     public function sheets(): array
     {
@@ -33,7 +36,12 @@ class ClaimRecapExport implements Export, WithMultipleSheets
 
 class MonthlyTrendRecapSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $rows) {}
+    protected Collection $rows;
+
+    public function __construct(Collection $rows)
+    {
+        $this->rows = $rows;
+    }
 
     public function title(): string
     {
@@ -61,7 +69,12 @@ class MonthlyTrendRecapSheet implements FromCollection, WithHeadings, WithTitle
 
 class CmgPatientRecapSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $rows) {}
+    protected Collection $rows;
+
+    public function __construct(Collection $rows)
+    {
+        $this->rows = $rows;
+    }
 
     public function title(): string
     {
@@ -92,7 +105,12 @@ class CmgPatientRecapSheet implements FromCollection, WithHeadings, WithTitle
 
 class ResourceSubmissionRecapSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $rows) {}
+    protected Collection $rows;
+
+    public function __construct(Collection $rows)
+    {
+        $this->rows = $rows;
+    }
 
     public function title(): string
     {

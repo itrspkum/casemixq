@@ -95,9 +95,9 @@
                         @forelse($assessments as $item)
                             <tr>
                                 <td>
-                                    <a href="{{ route('analysis.show', $item->claim_id) }}" class="fw-bold text-decoration-none">{{ $item->claim?->no_sep }}</a>
-                                    <div class="small fw-semibold">{{ $item->claim?->patient_name_masked ?: '-' }} <span class="text-muted fw-normal">({{ $item->claim?->jenis_pelayanan ?: '-' }})</span></div>
-                                    <div class="text-muted">{{ $item->claim?->primary_icd10 }} | {{ $item->claim?->inacbg_code }} | {{ $item->claim?->dpjp_name ?: '-' }}</div>
+                                    <a href="{{ route('analysis.show', $item->claim_id) }}" class="fw-bold text-decoration-none">{{ optional($item->claim)->no_sep }}</a>
+                                    <div class="small fw-semibold">{{ optional($item->claim)->patient_name_masked ?: '-' }} <span class="text-muted fw-normal">({{ optional($item->claim)->jenis_pelayanan ?: '-' }})</span></div>
+                                    <div class="text-muted">{{ optional($item->claim)->primary_icd10 }} | {{ optional($item->claim)->inacbg_code }} | {{ optional($item->claim)->dpjp_name ?: '-' }}</div>
                                 </td>
                                 <td>
                                     <span class="badge badge-risk-{{ $item->risk_category }}">{{ $item->pending_risk_score }}/100 ({{ $item->risk_category }})</span>

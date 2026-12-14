@@ -20,9 +20,7 @@ class ClaimTariff extends Model
         'tariff_status',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'tarif_inacbg' => 'decimal:2',
             'tarif_rs' => 'decimal:2',
             'tarif_diff' => 'decimal:2',
@@ -32,7 +30,6 @@ class ClaimTariff extends Model
             'claim_value' => 'decimal:2',
             'approved_value' => 'decimal:2',
         ];
-    }
 
     public function claim(): BelongsTo
     {

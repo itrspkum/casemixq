@@ -29,7 +29,7 @@
                             <div class="fw-semibold">{{ $imp->original_filename }}</div>
                             <small class="text-muted">{{ $imp->detected_format }} | {{ $imp->detected_encoding }} | {{ $imp->detected_delimiter }}</small>
                         </td>
-                        <td>{{ $imp->user?->name ?? '-' }}</td>
+                        <td>{{ optional($imp->user)->name ?? '-' }}</td>
                         <td class="text-center">
                             <span class="badge bg-primary-subtle text-primary">{{ $imp->claims_count }} SEP</span>
                             <span class="badge bg-warning-subtle text-warning-emphasis">{{ $imp->recommendations_count }} temuan</span>

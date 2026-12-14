@@ -25,14 +25,29 @@ use Illuminate\Support\Facades\Storage;
 
 class ClaimIngestionService
 {
+    protected SmartTxtParserService $parser;
+    protected ClaimAnalysisEngine $analysisEngine;
+    protected PendingPredictionEngine $pendingEngine;
+    protected RevenueOptimizationEngine $revenueEngine;
+    protected OptimizationStrategyEngine $strategyEngine;
+    protected AuditTrailService $auditTrail;
+
     public function __construct(
-        protected SmartTxtParserService $parser,
-        protected ClaimAnalysisEngine $analysisEngine,
-        protected PendingPredictionEngine $pendingEngine,
-        protected RevenueOptimizationEngine $revenueEngine,
-        protected OptimizationStrategyEngine $strategyEngine,
-        protected AuditTrailService $auditTrail,
-    ) {}
+        SmartTxtParserService $parser,
+        ClaimAnalysisEngine $analysisEngine,
+        PendingPredictionEngine $pendingEngine,
+        RevenueOptimizationEngine $revenueEngine,
+        OptimizationStrategyEngine $strategyEngine,
+        AuditTrailService $auditTrail
+    )
+    {
+        $this->parser = $parser;
+        $this->analysisEngine = $analysisEngine;
+        $this->pendingEngine = $pendingEngine;
+        $this->revenueEngine = $revenueEngine;
+        $this->strategyEngine = $strategyEngine;
+        $this->auditTrail = $auditTrail;
+    }
 
     /**
      * Hapus seluruh data TXT dan hasil analisis/fragmentasi sebelumnya
@@ -192,7 +207,7 @@ class ClaimIngestionService
                     'dpjp_name' => $row['dpjp_name'],
                     'discharge_status' => $row['discharge_status'],
                     'primary_icd10' => $row['primary_icd10'],
-                    'primary_icd10_desc' => $primaryRef?->description_id,
+                    'primary_icd10_desc' => optional($primaryRef)->description_id,
                     'secondary_icd10_list' => $row['secondary_icd10_list'],
                     'icd9cm_list' => $row['icd9cm_list'],
                     'inacbg_code' => $row['inacbg_code'],
@@ -220,7 +235,7 @@ class ClaimIngestionService
                         'sequence' => 1,
                         'is_primary' => true,
                         'icd10_code' => $row['primary_icd10'],
-                        'description' => $primaryRef?->description_id,
+                        'description' => optional($primaryRef)->description_id,
                         'diagnosis_type' => 'primary',
                         'documented_in_resume' => null,
                         'verification_status' => 'perlu_verifikasi',
@@ -229,13 +244,13 @@ class ClaimIngestionService
 
                 foreach ($row['secondary_icd10_list'] as $seq => $secCode) {
                     $secRef = $codingLookup->get('ICD10:'.strtoupper($secCode));
-                    $diagType = ($secRef?->is_mcc || $secRef?->is_cc) ? 'comorbidity' : 'secondary';
+                    $diagType = (optional($secRef)->is_mcc || optional($secRef)->is_cc) ? 'comorbidity' : 'secondary';
                     ClaimDiagnosis::create([
                         'claim_id' => $claim->id,
                         'sequence' => $seq + 2,
                         'is_primary' => false,
                         'icd10_code' => $secCode,
-                        'description' => $secRef?->description_id,
+                        'description' => optional($secRef)->description_id,
                         'diagnosis_type' => $diagType,
                         'documented_in_resume' => null,
                         'verification_status' => 'perlu_verifikasi',
@@ -249,7 +264,7 @@ class ClaimIngestionService
                         'claim_id' => $claim->id,
                         'sequence' => $seq + 1,
                         'icd9cm_code' => $procCode,
-                        'description' => $procRef?->description_id,
+                        'description' => optional($procRef)->description_id,
                         'procedure_date' => $row['service_date'],
                         'documented_in_report' => null,
                         'verification_status' => 'perlu_verifikasi',
@@ -265,12 +280,12 @@ class ClaimIngestionService
                     'cmg_code' => $cmgCode,
                     'cmg_desc' => $this->cmgLabel($cmgCode),
                     'inacbg_code' => $row['inacbg_code'],
-                    'inacbg_desc' => $row['inacbg_desc'] ?? $matchedTariff?->description,
+                    'inacbg_desc' => $row['inacbg_desc'] ?? optional($matchedTariff)->description,
                     'severity_level' => $row['severity_level'],
                     'grouping_match_status' => $row['inacbg_code'] ? 'match' : 'review_needed',
                 ]);
 
-                $refAmount = (float) ($matchedTariff?->tariff_amount ?? $row['tarif_inacbg']);
+                $refAmount = (float) (optional($matchedTariff)->tariff_amount ?? $row['tarif_inacbg']);
                 $tarifDiff = (float) $row['tarif_inacbg'] - (float) $row['tarif_rs'];
 
                 ClaimTariff::create([
@@ -319,14 +334,7 @@ class ClaimIngestionService
             'completed_at' => now(),
         ]);
 
-        $this->auditTrail->log(
-            action: 'import_analyzed',
-            entityType: 'CasemixImport',
-            entityId: $import->id,
-            description: "Analisis otomatis batch {$import->batch_code} selesai ({$processedCount} klaim).",
-            newValues: ['total_rows' => $totalRows, 'processed_rows' => $processedCount, 'failed_rows' => count($errors)],
-            userId: $import->user_id,
-        );
+        $this->auditTrail->log('import_analyzed', 'CasemixImport', $import->id, null, "Analisis otomatis batch {$import->batch_code} selesai ({$processedCount} klaim).", null, ['total_rows' => $totalRows, 'processed_rows' => $processedCount, 'failed_rows' => count($errors)], $import->user_id);
 
         return $import->fresh();
     }
@@ -384,25 +392,43 @@ class ClaimIngestionService
 
     protected function cmgLabel(?string $cmg): ?string
     {
-        return match ($cmg) {
-            'A' => 'Infeksi & Parasit',
-            'B' => 'Sistem Hepatobilier & Pankreas',
-            'C' => 'Mieloproliferatif & Neoplasma',
-            'D' => 'Darah & Organ Pembentuk Darah',
-            'E' => 'Endokrin, Nutrisi & Metabolik',
-            'F' => 'Kesehatan Jiwa & Perilaku',
-            'G' => 'Sistem Saraf',
-            'H' => 'Mata & Adneksa',
-            'I' => 'Sistem Kardiovaskular',
-            'J' => 'Sistem Pernapasan',
-            'K' => 'Sistem Pencernaan',
-            'L' => 'Kulit & Jaringan Subkutan',
-            'M' => 'Muskuloskeletal & Jaringan Ikat',
-            'N' => 'Sistem Ginjal & Saluran Kemih',
-            'O' => 'Persalinan & Kehamilan',
-            'P' => 'Perinatal',
-            'Q' => 'Rawat Jalan / Layanan Lainnya',
-            default => null,
-        };
+        switch ($cmg) {
+            case 'A':
+                return 'Infeksi & Parasit';
+            case 'B':
+                return 'Sistem Hepatobilier & Pankreas';
+            case 'C':
+                return 'Mieloproliferatif & Neoplasma';
+            case 'D':
+                return 'Darah & Organ Pembentuk Darah';
+            case 'E':
+                return 'Endokrin, Nutrisi & Metabolik';
+            case 'F':
+                return 'Kesehatan Jiwa & Perilaku';
+            case 'G':
+                return 'Sistem Saraf';
+            case 'H':
+                return 'Mata & Adneksa';
+            case 'I':
+                return 'Sistem Kardiovaskular';
+            case 'J':
+                return 'Sistem Pernapasan';
+            case 'K':
+                return 'Sistem Pencernaan';
+            case 'L':
+                return 'Kulit & Jaringan Subkutan';
+            case 'M':
+                return 'Muskuloskeletal & Jaringan Ikat';
+            case 'N':
+                return 'Sistem Ginjal & Saluran Kemih';
+            case 'O':
+                return 'Persalinan & Kehamilan';
+            case 'P':
+                return 'Perinatal';
+            case 'Q':
+                return 'Rawat Jalan / Layanan Lainnya';
+            default:
+                return null;
+        }
     }
 }

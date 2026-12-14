@@ -62,9 +62,9 @@ class ClinicalConditionController extends Controller
     protected function extractFilters(Request $request): array
     {
         return [
-            'jenis_pelayanan' => trim((string) $request->string('jenis_pelayanan')),
-            'dpjp_name' => trim((string) $request->string('dpjp_name')),
-            'search' => trim((string) $request->string('search')),
+            'jenis_pelayanan' => trim((string) (string) $request->input('jenis_pelayanan')),
+            'dpjp_name' => trim((string) (string) $request->input('dpjp_name')),
+            'search' => trim((string) (string) $request->input('search')),
         ];
     }
 

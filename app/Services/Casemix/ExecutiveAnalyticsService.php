@@ -47,14 +47,14 @@ class ExecutiveAnalyticsService
         $totalRs = (float) $claims->sum('tarif_rs');
         $totalClaimValue = (float) $claims->sum('claim_value');
 
-        $conservativeGain = (float) $claims->sum(fn ($c) => (float) ($c->financialAnalysis?->conservative_optimization ?? 0));
-        $moderateGain = (float) $claims->sum(fn ($c) => (float) ($c->financialAnalysis?->moderate_optimization ?? 0));
-        $potentialGain = (float) $claims->sum(fn ($c) => (float) ($c->financialAnalysis?->potential_after_verification ?? 0));
+        $conservativeGain = (float) $claims->sum(fn ($c) => (float) (optional($c->financialAnalysis)->conservative_optimization ?? 0));
+        $moderateGain = (float) $claims->sum(fn ($c) => (float) (optional($c->financialAnalysis)->moderate_optimization ?? 0));
+        $potentialGain = (float) $claims->sum(fn ($c) => (float) (optional($c->financialAnalysis)->potential_after_verification ?? 0));
 
         $actualPendingVal = (float) $claims->where('claim_status', 'pending_actual')->sum('claim_value');
         $rejectedVal = (float) $claims->where('claim_status', 'rejected')->sum('claim_value');
-        $highRiskAiVal = (float) $claims->filter(fn ($c) => in_array($c->riskAssessment?->risk_category, ['TINGGI', 'SANGAT_TINGGI'], true) && $c->claim_status !== 'pending_actual')->sum('claim_value');
-        $fragmentationVal = (float) $claims->filter(fn ($c) => $c->fragmentationVisit?->status_color === 'red')->sum('claim_value');
+        $highRiskAiVal = (float) $claims->filter(fn ($c) => in_array(optional($c->riskAssessment)->risk_category, ['TINGGI', 'SANGAT_TINGGI'], true) && $c->claim_status !== 'pending_actual')->sum('claim_value');
+        $fragmentationVal = (float) $claims->filter(fn ($c) => optional($c->fragmentationVisit)->status_color === 'red')->sum('claim_value');
         $purificationRiskVal = (float) $claims->filter(fn ($c) => $c->purification && $c->purification->purification_status !== 'BERSIH')->sum('claim_value');
         $lossDeficitVal = (float) $claims->sum(fn ($c) => min(0, (float) $c->tarif_inacbg - (float) $c->tarif_rs));
 
@@ -70,13 +70,13 @@ class ExecutiveAnalyticsService
             ->sortByDesc('impact')
             ->values();
 
-        $topOpportunityClaims = $claims->filter(fn ($c) => (float) ($c->financialAnalysis?->potential_after_verification ?? 0) > 0)
+        $topOpportunityClaims = $claims->filter(fn ($c) => (float) (optional($c->financialAnalysis)->potential_after_verification ?? 0) > 0)
             ->sortByDesc(fn ($c) => (float) $c->financialAnalysis->potential_after_verification)
             ->take(15)
             ->values();
 
-        $topRiskClaims = $claims->filter(fn ($c) => ($c->riskAssessment?->pending_risk_score ?? 0) >= 50 || $c->claim_status === 'pending_actual' || ((float) $c->tarif_inacbg - (float) $c->tarif_rs) < -2000000)
-            ->sortByDesc(fn ($c) => ($c->riskAssessment?->pending_risk_score ?? 0) * 100000 + abs(min(0, (float) $c->tarif_inacbg - (float) $c->tarif_rs)))
+        $topRiskClaims = $claims->filter(fn ($c) => (optional($c->riskAssessment)->pending_risk_score ?? 0) >= 50 || $c->claim_status === 'pending_actual' || ((float) $c->tarif_inacbg - (float) $c->tarif_rs) < -2000000)
+            ->sortByDesc(fn ($c) => (optional($c->riskAssessment)->pending_risk_score ?? 0) * 100000 + abs(min(0, (float) $c->tarif_inacbg - (float) $c->tarif_rs)))
             ->take(15)
             ->values();
 

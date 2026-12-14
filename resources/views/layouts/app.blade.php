@@ -367,7 +367,7 @@
                     <button class="btn btn-light border btn-sm dropdown-toggle d-flex align-items-center gap-2" data-bs-toggle="dropdown">
                         <i class="bi bi-person-circle text-primary"></i>
                         <span class="d-none d-sm-inline">{{ auth()->user()->name }}</span>
-                        <span class="badge bg-primary-subtle text-primary">{{ auth()->user()->role?->display_name ?? 'User' }}</span>
+                        <span class="badge bg-primary-subtle text-primary">{{ optional(auth()->user()->role)->display_name ?? 'User' }}</span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         <li class="px-3 py-2 border-bottom">

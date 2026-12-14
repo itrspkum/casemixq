@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Paginator::useBootstrapFive();
+        Paginator::useBootstrap();
 
         View::composer('layouts.app', function ($view): void {
             if (! Auth::check()) {
@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
 
             try {
                 $view->with('activeTxtBundle', CasemixImport::activeModuleStats());
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 $view->with('activeTxtBundle', [
                     'imports' => collect(),
                     'total_claims' => 0,

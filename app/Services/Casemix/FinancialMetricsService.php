@@ -97,9 +97,9 @@ class FinancialMetricsService
         $idrgCode = $c2Json['idrg']['drg_code'] ?? null;
 
         $fin = $claim->financialAnalysis;
-        $potentialTopUpOpt = (float) ($fin?->potential_after_verification ?? 0);
-        $conservativeOpt = (float) ($fin?->conservative_optimization ?? 0);
-        $moderateOpt = (float) ($fin?->moderate_optimization ?? 0);
+        $potentialTopUpOpt = (float) (optional($fin)->potential_after_verification ?? 0);
+        $conservativeOpt = (float) (optional($fin)->conservative_optimization ?? 0);
+        $moderateOpt = (float) (optional($fin)->moderate_optimization ?? 0);
 
         $selisihKlaim = $tarifInacbg - $tarifRs;
         $patientKey = $claim->no_peserta_hash ?: ($claim->patient_nik_hash ?: ($claim->patient_mrn_hash ?: 'SEP:'.$claim->no_sep));

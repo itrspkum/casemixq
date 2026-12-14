@@ -66,13 +66,7 @@ class FinancialMetricsController extends Controller
     {
         $filters = $this->extractFilters($request);
 
-        $audit->log(
-            action: 'financial_metrics_excel_exported',
-            entityType: 'CasemixClaim',
-            description: 'Laporan Excel Metrik Keuangan Casemix diunduh.',
-            newValues: $filters,
-            request: $request,
-        );
+        $audit->log('financial_metrics_excel_exported', 'CasemixClaim', null, null, 'Laporan Excel Metrik Keuangan Casemix diunduh.', null, $filters, null, $request);
 
         return Excel::download(
             new FinancialMetricsExport($metricsService, $filters),
@@ -83,9 +77,9 @@ class FinancialMetricsController extends Controller
     protected function extractFilters(Request $request): array
     {
         return [
-            'jenis_pelayanan' => trim((string) $request->string('jenis_pelayanan')),
-            'dpjp_name' => trim((string) $request->string('dpjp_name')),
-            'search' => trim((string) $request->string('search')),
+            'jenis_pelayanan' => trim((string) (string) $request->input('jenis_pelayanan')),
+            'dpjp_name' => trim((string) (string) $request->input('dpjp_name')),
+            'search' => trim((string) (string) $request->input('search')),
         ];
     }
 

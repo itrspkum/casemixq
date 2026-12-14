@@ -21,7 +21,7 @@
             <div class="small text-muted fw-semibold">Komposisi Layanan</div>
             <div class="small fw-bold text-primary mt-1">Rawat Inap (RI): {{ number_format($o['ri_count']) }} SEP</div>
             <div class="small fw-bold text-info-emphasis">Rawat Jalan (RJ): {{ number_format($o['rj_count']) }} SEP</div>
-            <small class="text-muted">File aktif: {{ $data['active_import']?->original_filename ?? '-' }}</small>
+            <small class="text-muted">File aktif: {{ optional($data['active_import'])->original_filename ?? '-' }}</small>
         </div>
     </div>
     <div class="col-sm-6 col-xl-3">

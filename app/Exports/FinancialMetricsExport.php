@@ -4,18 +4,21 @@ namespace App\Exports;
 
 use App\Services\Casemix\FinancialMetricsService;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class FinancialMetricsExport implements Export, WithMultipleSheets
+class FinancialMetricsExport implements WithMultipleSheets
 {
-    public function __construct(
-        protected FinancialMetricsService $metricsService,
-        protected array $filters = [],
-    ) {}
+    protected FinancialMetricsService $metricsService;
+    protected array $filters;
+
+    public function __construct(FinancialMetricsService $metricsService, array $filters = [])
+    {
+        $this->metricsService = $metricsService;
+        $this->filters = $filters;
+    }
 
     public function sheets(): array
     {
@@ -32,7 +35,12 @@ class FinancialMetricsExport implements Export, WithMultipleSheets
 
 class DpjpTariffSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $rows) {}
+    protected Collection $rows;
+
+    public function __construct(Collection $rows)
+    {
+        $this->rows = $rows;
+    }
 
     public function title(): string
     {
@@ -76,7 +84,12 @@ class DpjpTariffSheet implements FromCollection, WithHeadings, WithTitle
 
 class InacbgCostSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $rows) {}
+    protected Collection $rows;
+
+    public function __construct(Collection $rows)
+    {
+        $this->rows = $rows;
+    }
 
     public function title(): string
     {
@@ -118,7 +131,12 @@ class InacbgCostSheet implements FromCollection, WithHeadings, WithTitle
 
 class BillingComponentsSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected array $components) {}
+    protected array $components;
+
+    public function __construct(array $components)
+    {
+        $this->components = $components;
+    }
 
     public function title(): string
     {
@@ -141,7 +159,12 @@ class BillingComponentsSheet implements FromCollection, WithHeadings, WithTitle
 
 class SandingAndTopUpSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $enriched) {}
+    protected Collection $enriched;
+
+    public function __construct(Collection $enriched)
+    {
+        $this->enriched = $enriched;
+    }
 
     public function title(): string
     {

@@ -12,10 +12,14 @@ use Illuminate\Support\Facades\DB;
 
 class FragmentationDetectionService
 {
-    public function __construct(
-        protected FragmentationDayCalculator $calculator,
-        protected FragmentationAiService $aiService,
-    ) {}
+    protected FragmentationDayCalculator $calculator;
+    protected FragmentationAiService $aiService;
+
+    public function __construct(FragmentationDayCalculator $calculator, FragmentationAiService $aiService)
+    {
+        $this->calculator = $calculator;
+        $this->aiService = $aiService;
+    }
 
     /**
      * Evaluasi deteksi fragmentasi setelah sebuah batch TXT diimpor.
@@ -213,7 +217,7 @@ class FragmentationDetectionService
             /** @var CasemixClaim $claim */
             $claim = $item['claim'];
             $missing = $item['missing'];
-            $epCode = $this->buildEpisodeCode($identityKey, $hospitalCode, $claim->primary_icd10 ?: 'NONE', $claim->service_date?->format('Y-m-d') ?? 'NODATE', 'INCOMPLETE_'.$claim->id);
+            $epCode = $this->buildEpisodeCode($identityKey, $hospitalCode, $claim->primary_icd10 ?: 'NONE', optional($claim->service_date)->format('Y-m-d') ?? 'NODATE', 'INCOMPLETE_'.$claim->id);
 
             $episodeSpecs[$epCode] = [
                 'episode_code' => $epCode,
@@ -244,7 +248,7 @@ class FragmentationDetectionService
 
         // 2. Proses kunjungan duplikat SEP (KUNING — tidak dihitung sebagai fragmentasi)
         foreach ($duplicateClaims as $claim) {
-            $epCode = $this->buildEpisodeCode($identityKey, $hospitalCode, $claim->primary_icd10 ?: 'NONE', $claim->service_date?->format('Y-m-d') ?? 'NODATE', 'DUP_'.$claim->id);
+            $epCode = $this->buildEpisodeCode($identityKey, $hospitalCode, $claim->primary_icd10 ?: 'NONE', optional($claim->service_date)->format('Y-m-d') ?? 'NODATE', 'DUP_'.$claim->id);
             $episodeSpecs[$epCode] = [
                 'episode_code' => $epCode,
                 'claims' => collect([$claim]),
@@ -562,7 +566,7 @@ class FragmentationDetectionService
                         'detection_label' => $spec['detection_label'],
                         'risk_score' => $spec['risk_score'],
                         'potential_pending_value' => $spec['severity_status'] === 'red' ? (float) $epClaims->sum('claim_value') : 0,
-                        'verification_status' => $existing?->verification_status ?? 'belum_diperiksa',
+                        'verification_status' => optional($existing)->verification_status ?? 'belum_diperiksa',
                         'bpjs_context' => $spec['bpjs_context'],
                     ]
                 );
@@ -612,8 +616,8 @@ class FragmentationDetectionService
                     'claim_value' => $c->claim_value,
                     'claim_status' => $c->claim_status,
                     'previous_visit_id' => null,
-                    'previous_no_sep' => $vp['previous_claim']?->no_sep,
-                    'previous_service_date' => $vp['previous_claim']?->service_date,
+                    'previous_no_sep' => optional($vp['previous_claim'])->no_sep,
+                    'previous_service_date' => optional($vp['previous_claim'])->service_date,
                     'days_since_previous' => $vp['days_since_previous'],
                     'days_from_first_in_chain' => $vp['days_from_first'],
                     'status_color' => $vp['status_color'],
@@ -658,7 +662,7 @@ class FragmentationDetectionService
 
         $identityKey = $this->resolvePatientIdentityKey($claim) ?? 'UNKNOWN_CLAIM_'.$claim->id;
         $hospCode = $claim->hospital_code ? strtoupper($claim->hospital_code) : null;
-        $epCode = $this->buildEpisodeCode($identityKey, $hospCode ?: 'NO_HOSP', $claim->primary_icd10 ?: 'NONE', $claim->service_date?->format('Y-m-d') ?? 'NODATE', 'INCOMPLETE_'.$claim->id);
+        $epCode = $this->buildEpisodeCode($identityKey, $hospCode ?: 'NO_HOSP', $claim->primary_icd10 ?: 'NONE', optional($claim->service_date)->format('Y-m-d') ?? 'NODATE', 'INCOMPLETE_'.$claim->id);
 
         DB::transaction(function () use ($claim, $missing, $identityKey, $hospCode, $epCode) {
             FragmentationVisit::where('claim_id', $claim->id)->delete();
@@ -691,7 +695,7 @@ class FragmentationDetectionService
                     'detection_label' => 'DATA TIDAK LENGKAP',
                     'risk_score' => 45,
                     'potential_pending_value' => 0,
-                    'verification_status' => $existing?->verification_status ?? 'belum_diperiksa',
+                    'verification_status' => optional($existing)->verification_status ?? 'belum_diperiksa',
                     'bpjs_context' => ['exceptions' => ['Data wajib tidak lengkap: '.implode(', ', $missing)]],
                 ]
             );
@@ -789,12 +793,20 @@ class FragmentationDetectionService
             })
             ->where('hospital_code', $hospitalCode);
 
-        match ($type) {
-            'BPJS' => $query->where('no_peserta_hash', $hash),
-            'NIK' => $query->where('patient_nik_hash', $hash)->whereNull('no_peserta_hash'),
-            'RM' => $query->where('patient_mrn_hash', $hash)->whereNull('no_peserta_hash')->whereNull('patient_nik_hash'),
-            default => $query->whereRaw('1 = 0'),
-        };
+        switch ($type) {
+            case 'BPJS':
+                $query->where('no_peserta_hash', $hash);
+                break;
+            case 'NIK':
+                $query->where('patient_nik_hash', $hash)->whereNull('no_peserta_hash');
+                break;
+            case 'RM':
+                $query->where('patient_mrn_hash', $hash)->whereNull('no_peserta_hash')->whereNull('patient_nik_hash');
+                break;
+            default:
+                $query->whereRaw('1 = 0');
+                break;
+        }
 
         return $query->orderBy('service_date')->orderBy('id')->get();
     }

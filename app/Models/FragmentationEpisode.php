@@ -57,9 +57,7 @@ class FragmentationEpisode extends Model
         'patient_name_encrypted',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'first_visit_date' => 'date',
             'last_visit_date' => 'date',
             'verified_at' => 'datetime',
@@ -70,7 +68,6 @@ class FragmentationEpisode extends Model
             'no_peserta_encrypted' => 'encrypted',
             'patient_name_encrypted' => 'encrypted',
         ];
-    }
 
     public function visits(): HasMany
     {

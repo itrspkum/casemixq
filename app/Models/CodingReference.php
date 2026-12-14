@@ -20,13 +20,10 @@ class CodingReference extends Model
         'is_active',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'is_cc' => 'boolean',
             'is_mcc' => 'boolean',
             'typical_procedures' => 'array',
             'is_active' => 'boolean',
         ];
-    }
 }

@@ -12,7 +12,7 @@ use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public function showLogin(): View|RedirectResponse
+    public function showLogin()
     {
         if (Auth::check()) {
             return redirect()->route('dashboard');
@@ -46,14 +46,7 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user->update(['last_login_at' => now()]);
 
-            $audit->log(
-                action: 'user_login',
-                entityType: 'User',
-                entityId: $user->id,
-                description: "Login berhasil oleh {$user->name} (Role: {$user->role?->display_name}).",
-                userId: $user->id,
-                request: $request,
-            );
+            $audit->log('user_login', 'User', $user->id, null, "Login berhasil oleh {$user->name} (Role: {optional($user->role)->display_name}).", null, null, $user->id, $request);
 
             return redirect()->intended(route('dashboard'));
         }
@@ -67,14 +60,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
         if ($user) {
-            $audit->log(
-                action: 'user_logout',
-                entityType: 'User',
-                entityId: $user->id,
-                description: "Logout oleh {$user->name}.",
-                userId: $user->id,
-                request: $request,
-            );
+            $audit->log('user_logout', 'User', $user->id, null, "Logout oleh {$user->name}.", null, null, $user->id, $request);
         }
 
         Auth::logout();

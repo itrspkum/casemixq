@@ -29,15 +29,11 @@ class User extends Authenticatable
         'remember_token',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'email_verified_at' => 'datetime',
-            'last_login_at' => 'datetime',
-            'is_active' => 'boolean',
-            'password' => 'hashed',
-        ];
-    }
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'last_login_at' => 'datetime',
+        'is_active' => 'boolean',
+    ];
 
     public function role(): BelongsTo
     {
@@ -54,9 +50,9 @@ class User extends Authenticatable
         return $this->hasMany(ClaimAuditLog::class);
     }
 
-    public function hasRole(string|array $roles): bool
+    public function hasRole($roles): bool
     {
-        $roleName = $this->role?->name;
+        $roleName = $this->role ? $this->role->name : null;
         if (! $roleName) {
             return false;
         }
@@ -70,7 +66,7 @@ class User extends Authenticatable
             return true;
         }
 
-        $permissions = $this->role?->permissions ?? [];
+        $permissions = $this->role ? ($this->role->permissions ?? []) : [];
 
         return in_array($permission, $permissions, true) || in_array('*', $permissions, true);
     }

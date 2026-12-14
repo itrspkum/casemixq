@@ -25,10 +25,10 @@ class RevenueAnalyzerController extends Controller
             })
             ->exists();
 
-        $selectedDpjp = trim((string) $request->string('dpjp_name'));
-        $profitStatus = trim((string) $request->string('profit_status'));
-        $jenisPelayanan = trim((string) $request->string('jenis_pelayanan'));
-        $search = trim((string) $request->string('search'));
+        $selectedDpjp = trim((string) (string) $request->input('dpjp_name'));
+        $profitStatus = trim((string) (string) $request->input('profit_status'));
+        $jenisPelayanan = trim((string) (string) $request->input('jenis_pelayanan'));
+        $search = trim((string) (string) $request->input('search'));
 
         // Base query pada casemix_claims join/with financialAnalysis agar filter DPJP, tarif, untung/rugi akurat & cepat
         $applyFilters = function ($query, bool $includeDpjp = true) use ($selectedDpjp, $profitStatus, $jenisPelayanan, $search) {

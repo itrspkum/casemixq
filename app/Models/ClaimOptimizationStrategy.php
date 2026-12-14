@@ -23,14 +23,11 @@ class ClaimOptimizationStrategy extends Model
         'ai_generated',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'supporting_data' => 'array',
             'estimated_financial_impact' => 'decimal:2',
             'ai_generated' => 'boolean',
         ];
-    }
 
     public function import(): BelongsTo
     {

@@ -15,12 +15,12 @@ class PendingPredictionController extends Controller
         $query = ClaimRiskAssessment::with(['claim']);
 
         if ($request->filled('risk_category')) {
-            $query->where('risk_category', $request->string('risk_category'));
+            $query->where('risk_category', (string) $request->input('risk_category'));
         }
         if ($request->filled('mode')) {
-            if ($request->string('mode')->toString() === 'actual') {
+            if ((string) $request->input('mode') === 'actual') {
                 $query->where('is_actual_pending', true);
-            } elseif ($request->string('mode')->toString() === 'predicted') {
+            } elseif ((string) $request->input('mode') === 'predicted') {
                 $query->where('is_actual_pending', false);
             }
         }

@@ -18,12 +18,9 @@ class FragmentationStatusLog extends Model
         'supporting_documents',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'supporting_documents' => 'array',
         ];
-    }
 
     public function episode(): BelongsTo
     {

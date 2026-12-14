@@ -43,14 +43,14 @@ class ClaimRecapController extends Controller
     public function explore(Request $request, ClaimRecapService $service): View
     {
         $filters = array_merge($this->extractFilters($request), [
-            'kelas_rawat' => trim((string) $request->string('kelas_rawat')),
+            'kelas_rawat' => trim((string) (string) $request->input('kelas_rawat')),
             'severity_level' => $request->has('severity_level') && $request->input('severity_level') !== ''
                 ? $request->input('severity_level')
                 : '',
-            'cmg_code' => trim((string) $request->string('cmg_code')),
-            'claim_status' => trim((string) $request->string('claim_status')),
-            'date_from' => trim((string) $request->string('date_from')),
-            'date_to' => trim((string) $request->string('date_to')),
+            'cmg_code' => trim((string) (string) $request->input('cmg_code')),
+            'claim_status' => trim((string) (string) $request->input('claim_status')),
+            'date_from' => trim((string) (string) $request->input('date_from')),
+            'date_to' => trim((string) (string) $request->input('date_to')),
         ]);
 
         $claims = $service->exploreClaims($filters, 25);
@@ -64,13 +64,7 @@ class ClaimRecapController extends Controller
     {
         $filters = $this->extractFilters($request);
 
-        $audit->log(
-            action: 'claim_recap_excel_exported',
-            entityType: 'CasemixClaim',
-            description: 'Laporan Excel Rekap & Ringkasan Klaim diunduh.',
-            newValues: $filters,
-            request: $request,
-        );
+        $audit->log('claim_recap_excel_exported', 'CasemixClaim', null, null, 'Laporan Excel Rekap & Ringkasan Klaim diunduh.', null, $filters, null, $request);
 
         return Excel::download(
             new ClaimRecapExport($service, $filters),
@@ -81,9 +75,9 @@ class ClaimRecapController extends Controller
     protected function extractFilters(Request $request): array
     {
         return [
-            'jenis_pelayanan' => trim((string) $request->string('jenis_pelayanan')),
-            'dpjp_name' => trim((string) $request->string('dpjp_name')),
-            'search' => trim((string) $request->string('search')),
+            'jenis_pelayanan' => trim((string) (string) $request->input('jenis_pelayanan')),
+            'dpjp_name' => trim((string) (string) $request->input('dpjp_name')),
+            'search' => trim((string) (string) $request->input('search')),
         ];
     }
 

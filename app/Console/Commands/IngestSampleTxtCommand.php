@@ -39,8 +39,8 @@ class IngestSampleTxtCommand extends Command
         $insp = $parser->inspect($raw);
 
         $import = CasemixImport::create([
-            'user_id' => $user?->id,
-            'parser_profile_id' => $insp['matched_profile']?->id,
+            'user_id' => optional($user)->id,
+            'parser_profile_id' => optional($insp['matched_profile'])->id,
             'batch_code' => 'CMX-SAMPLE-'.now()->format('YmdHis'),
             'original_filename' => basename($path),
             'stored_path' => $stored,

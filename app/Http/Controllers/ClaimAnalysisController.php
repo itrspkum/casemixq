@@ -25,7 +25,7 @@ class ClaimAnalysisController extends Controller
             ->withCount('recommendations');
 
         if ($request->filled('dpjp_name')) {
-            $dpjp = $request->string('dpjp_name')->toString();
+            $dpjp = (string) $request->input('dpjp_name');
             if ($dpjp === '__EMPTY__') {
                 $query->where(fn ($q) => $q->whereNull('dpjp_name')->orWhere('dpjp_name', ''));
             } else {
@@ -33,21 +33,26 @@ class ClaimAnalysisController extends Controller
             }
         }
         if ($request->filled('profit_status')) {
-            match ($request->string('profit_status')->toString()) {
-                'untung' => $query->whereRaw('(tarif_inacbg - tarif_rs) > 0'),
-                'rugi' => $query->whereRaw('(tarif_inacbg - tarif_rs) < 0'),
-                'impas' => $query->whereRaw('(tarif_inacbg - tarif_rs) = 0'),
-                default => null,
-            };
+            switch ((string) $request->input('profit_status')) {
+                case 'untung':
+                    $query->whereRaw('(tarif_inacbg - tarif_rs) > 0');
+                    break;
+                case 'rugi':
+                    $query->whereRaw('(tarif_inacbg - tarif_rs) < 0');
+                    break;
+                case 'impas':
+                    $query->whereRaw('(tarif_inacbg - tarif_rs) = 0');
+                    break;
+            }
         }
         if ($request->filled('jenis_pelayanan')) {
-            $query->where('jenis_pelayanan', $request->string('jenis_pelayanan'));
+            $query->where('jenis_pelayanan', (string) $request->input('jenis_pelayanan'));
         }
         if ($request->filled('claim_status')) {
-            $query->where('claim_status', $request->string('claim_status'));
+            $query->where('claim_status', (string) $request->input('claim_status'));
         }
         if ($request->filled('search')) {
-            $rawSearch = $request->string('search')->trim()->toString();
+            $rawSearch = trim((string) $request->input('search'));
             $s = '%'.$rawSearch.'%';
             $sLower = '%'.mb_strtolower($rawSearch).'%';
             $query->where(function ($q) use ($s, $sLower) {
@@ -101,16 +106,7 @@ class ClaimAnalysisController extends Controller
             'followup_updated_at' => now(),
         ]);
 
-        $audit->log(
-            action: 'recommendation_status_updated',
-            entityType: 'ClaimRecommendation',
-            entityId: $recommendation->id,
-            noSep: $recommendation->no_sep,
-            description: "Status tindak lanjut temuan {$recommendation->issue_type} diubah dari {$oldStatus} ke {$validated['followup_status']}.",
-            oldValues: ['followup_status' => $oldStatus],
-            newValues: ['followup_status' => $validated['followup_status']],
-            request: $request,
-        );
+        $audit->log('recommendation_status_updated', 'ClaimRecommendation', $recommendation->id, $recommendation->no_sep, "Status tindak lanjut temuan {$recommendation->issue_type} diubah dari {$oldStatus} ke {$validated['followup_status']}.", ['followup_status' => $oldStatus], ['followup_status' => $validated['followup_status']], null, $request);
 
         return back()->with('success', 'Status tindak lanjut temuan berhasil diperbarui.');
     }
@@ -122,18 +118,11 @@ class ClaimAnalysisController extends Controller
             'verification_status' => 'verified',
         ]);
 
-        $claim->riskAssessment?->update([
+        optional($claim->riskAssessment)->update([
             'verification_label' => 'TERVERIFIKASI BERKAS MEDIS',
         ]);
 
-        $audit->log(
-            action: 'claim_medical_record_verified',
-            entityType: 'CasemixClaim',
-            entityId: $claim->id,
-            noSep: $claim->no_sep,
-            description: "Klaim SEP {$claim->no_sep} ditandai telah diverifikasi terhadap rekam medis.",
-            request: $request,
-        );
+        $audit->log('claim_medical_record_verified', 'CasemixClaim', $claim->id, $claim->no_sep, "Klaim SEP {$claim->no_sep} ditandai telah diverifikasi terhadap rekam medis.", null, null, null, $request);
 
         return back()->with('success', "Klaim SEP {$claim->no_sep} berhasil ditandai terverifikasi rekam medis.");
     }

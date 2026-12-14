@@ -4,18 +4,21 @@ namespace App\Exports;
 
 use App\Services\Casemix\VisitLosAnalysisService;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class VisitLosAnalysisExport implements Export, WithMultipleSheets
+class VisitLosAnalysisExport implements WithMultipleSheets
 {
-    public function __construct(
-        protected VisitLosAnalysisService $service,
-        protected array $filters = [],
-    ) {}
+    protected VisitLosAnalysisService $service;
+    protected array $filters;
+
+    public function __construct(VisitLosAnalysisService $service, array $filters = [])
+    {
+        $this->service = $service;
+        $this->filters = $filters;
+    }
 
     public function sheets(): array
     {
@@ -36,7 +39,12 @@ class VisitLosAnalysisExport implements Export, WithMultipleSheets
 
 class RadarRiskSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $rows) {}
+    protected Collection $rows;
+
+    public function __construct(Collection $rows)
+    {
+        $this->rows = $rows;
+    }
 
     public function title(): string
     {
@@ -65,10 +73,14 @@ class RadarRiskSheet implements FromCollection, WithHeadings, WithTitle
 
 class ReadmissionAndControlSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(
-        protected Collection $readmissions,
-        protected Collection $postControls,
-    ) {}
+    protected Collection $readmissions;
+    protected Collection $postControls;
+
+    public function __construct(Collection $readmissions, Collection $postControls)
+    {
+        $this->readmissions = $readmissions;
+        $this->postControls = $postControls;
+    }
 
     public function title(): string
     {
@@ -106,11 +118,20 @@ class ReadmissionAndControlSheet implements FromCollection, WithHeadings, WithTi
 
 class SeverityLosAnomalySheet implements FromCollection, WithHeadings, WithTitle
 {
+    protected Collection $sev3Rows;
+    protected Collection $lowLosSevere;
+    protected Collection $mildLongLos;
+
     public function __construct(
-        protected Collection $sev3Rows,
-        protected Collection $lowLosSevere,
-        protected Collection $mildLongLos,
-    ) {}
+        Collection $sev3Rows,
+        Collection $lowLosSevere,
+        Collection $mildLongLos
+    )
+    {
+        $this->sev3Rows = $sev3Rows;
+        $this->lowLosSevere = $lowLosSevere;
+        $this->mildLongLos = $mildLongLos;
+    }
 
     public function title(): string
     {
@@ -163,10 +184,14 @@ class SeverityLosAnomalySheet implements FromCollection, WithHeadings, WithTitle
 
 class OneDayAndTherapySheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(
-        protected Collection $oneDay,
-        protected Collection $therapy,
-    ) {}
+    protected Collection $oneDay;
+    protected Collection $therapy;
+
+    public function __construct(Collection $oneDay, Collection $therapy)
+    {
+        $this->oneDay = $oneDay;
+        $this->therapy = $therapy;
+    }
 
     public function title(): string
     {

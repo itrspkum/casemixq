@@ -37,13 +37,7 @@ class ExecutiveReportController extends Controller
 
         $reportData = $this->compileReportData($selectedImport);
 
-        $audit->log(
-            action: 'report_pdf_generated',
-            entityType: 'CasemixImport',
-            entityId: $selectedImport?->id,
-            description: 'Laporan Eksekutif 12 Halaman PDF diunduh untuk '.($selectedImport?->original_filename ?? 'Data Aktif'),
-            request: $request,
-        );
+        $audit->log('report_pdf_generated', 'CasemixImport', optional($selectedImport)->id, null, 'Laporan Eksekutif 12 Halaman PDF diunduh untuk '.(optional($selectedImport)->original_filename ?? 'Data Aktif'), null, null, null, $request);
 
         $pdf = Pdf::loadView('reports.pdf-12pages', compact('selectedImport', 'reportData'))
             ->setPaper('a4', 'portrait');
@@ -57,13 +51,7 @@ class ExecutiveReportController extends Controller
     {
         $selectedImport = CasemixImport::where('status', 'analyzed')->latest()->first();
 
-        $audit->log(
-            action: 'report_excel_generated',
-            entityType: 'CasemixImport',
-            entityId: $selectedImport?->id,
-            description: 'Laporan Excel Casemix diunduh untuk '.($selectedImport?->original_filename ?? 'Data Aktif'),
-            request: $request,
-        );
+        $audit->log('report_excel_generated', 'CasemixImport', optional($selectedImport)->id, null, 'Laporan Excel Casemix diunduh untuk '.(optional($selectedImport)->original_filename ?? 'Data Aktif'), null, null, null, $request);
 
         $filename = 'AI_Casemix_Report_'.now()->format('Ymd').'.xlsx';
 
@@ -87,15 +75,15 @@ class ExecutiveReportController extends Controller
         $rejectedClaims = $claims->where('claim_status', 'rejected');
 
         $riskBreakdown = [
-            'RENDAH' => $claims->filter(fn ($c) => $c->riskAssessment?->risk_category === 'RENDAH')->count(),
-            'SEDANG' => $claims->filter(fn ($c) => $c->riskAssessment?->risk_category === 'SEDANG')->count(),
-            'TINGGI' => $claims->filter(fn ($c) => $c->riskAssessment?->risk_category === 'TINGGI')->count(),
-            'SANGAT_TINGGI' => $claims->filter(fn ($c) => $c->riskAssessment?->risk_category === 'SANGAT_TINGGI')->count(),
+            'RENDAH' => $claims->filter(fn ($c) => optional($c->riskAssessment)->risk_category === 'RENDAH')->count(),
+            'SEDANG' => $claims->filter(fn ($c) => optional($c->riskAssessment)->risk_category === 'SEDANG')->count(),
+            'TINGGI' => $claims->filter(fn ($c) => optional($c->riskAssessment)->risk_category === 'TINGGI')->count(),
+            'SANGAT_TINGGI' => $claims->filter(fn ($c) => optional($c->riskAssessment)->risk_category === 'SANGAT_TINGGI')->count(),
         ];
 
         $highRiskClaims = $claims
-            ->filter(fn ($c) => ($c->riskAssessment?->pending_risk_score ?? 0) >= 61)
-            ->sortByDesc(fn ($c) => $c->riskAssessment?->pending_risk_score ?? 0)
+            ->filter(fn ($c) => (optional($c->riskAssessment)->pending_risk_score ?? 0) >= 61)
+            ->sortByDesc(fn ($c) => optional($c->riskAssessment)->pending_risk_score ?? 0)
             ->take(20);
 
         $topDiagnoses = $claims->groupBy('primary_icd10')
@@ -147,20 +135,20 @@ class ExecutiveReportController extends Controller
 
         $financialTotals = [
             'current_claim_value' => $totalClaimValue,
-            'approved_value' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->approved_value ?? 0),
-            'actual_pending_value' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->actual_pending_value ?? 0),
-            'rejected_value' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->rejected_value ?? 0),
-            'potential_loss' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->potential_revenue_loss ?? 0),
-            'conservative' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->conservative_optimization ?? 0),
-            'moderate' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->moderate_optimization ?? 0),
-            'potential_verified' => (float) $claims->sum(fn ($c) => $c->financialAnalysis?->potential_after_verification ?? 0),
+            'approved_value' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->approved_value ?? 0),
+            'actual_pending_value' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->actual_pending_value ?? 0),
+            'rejected_value' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->rejected_value ?? 0),
+            'potential_loss' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->potential_revenue_loss ?? 0),
+            'conservative' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->conservative_optimization ?? 0),
+            'moderate' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->moderate_optimization ?? 0),
+            'potential_verified' => (float) $claims->sum(fn ($c) => optional($c->financialAnalysis)->potential_after_verification ?? 0),
             'tariff_gap' => $totalTarifInacbg - $totalTarifRs,
         ];
 
-        $narrative = $import?->ai_executive_summary['narrative']
+        $narrative = optional($import)->ai_executive_summary['narrative']
             ?? "Laporan analisis komprehensif Casemix mencakup {$totalClaims} klaim dengan nilai pengajuan Rp ".number_format($totalClaimValue, 0, ',', '.').'.';
 
-        $provider = $import?->ai_executive_summary['provider'] ?? 'clinical_rule_engine';
+        $provider = optional($import)->ai_executive_summary['provider'] ?? 'clinical_rule_engine';
 
         return compact(
             'hospitalName',

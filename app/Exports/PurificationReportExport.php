@@ -4,14 +4,18 @@ namespace App\Exports;
 
 use App\Models\ClaimPurification;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class PurificationReportExport implements Export, FromCollection, WithHeadings, WithTitle
+class PurificationReportExport implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected array $filters = []) {}
+    protected array $filters;
+
+    public function __construct(array $filters = [])
+    {
+        $this->filters = $filters;
+    }
 
     public function title(): string
     {
@@ -48,13 +52,20 @@ class PurificationReportExport implements Export, FromCollection, WithHeadings, 
             ->orderBy('id');
 
         if (! empty($this->filters['issue_category'])) {
-            match ($this->filters['issue_category']) {
-                'duplicate' => $query->where('is_duplicate', true),
-                'incomplete' => $query->where('is_incomplete', true),
-                'holiday' => $query->where('is_holiday_sep', true),
-                'clean' => $query->where('purification_status', 'BERSIH'),
-                default => null,
-            };
+            switch ($this->filters['issue_category']) {
+                case 'duplicate':
+                    $query->where('is_duplicate', true);
+                    break;
+                case 'incomplete':
+                    $query->where('is_incomplete', true);
+                    break;
+                case 'holiday':
+                    $query->where('is_holiday_sep', true);
+                    break;
+                case 'clean':
+                    $query->where('purification_status', 'BERSIH');
+                    break;
+            }
         }
         if (! empty($this->filters['purification_status'])) {
             $query->where('purification_status', $this->filters['purification_status']);
@@ -66,11 +77,11 @@ class PurificationReportExport implements Export, FromCollection, WithHeadings, 
         return $query->get()->map(function (ClaimPurification $p) {
             return [
                 $p->no_sep,
-                $p->sep_issue_date?->format('Y-m-d') ?? '-',
-                $p->claim?->jenis_pelayanan ?? '-',
-                $p->claim?->poli_name ?? '-',
-                $p->claim?->dpjp_name ?? '-',
-                $p->claim?->primary_icd10 ?? '-',
+                optional($p->sep_issue_date)->format('Y-m-d') ?? '-',
+                optional($p->claim)->jenis_pelayanan ?? '-',
+                optional($p->claim)->poli_name ?? '-',
+                optional($p->claim)->dpjp_name ?? '-',
+                optional($p->claim)->primary_icd10 ?? '-',
                 $p->cleanliness_score,
                 ClaimPurification::STATUSES[$p->purification_status] ?? $p->purification_status,
                 $p->is_duplicate ? 'YA ('.($p->duplicate_type ?? 'duplikat').')' : 'TIDAK',

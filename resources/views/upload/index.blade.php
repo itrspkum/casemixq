@@ -67,16 +67,26 @@
                         <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
                             <div>
                                 <div class="fw-bold fs-6">{{ $imp->original_filename }}</div>
-                                <small class="text-muted">Diupload: {{ $imp->created_at->format('d/m/Y H:i') }} oleh {{ $imp->user?->name ?? '-' }}</small>
+                                <small class="text-muted">Diupload: {{ $imp->created_at->format('d/m/Y H:i') }} oleh {{ optional($imp->user)->name ?? '-' }}</small>
                             </div>
                             @php
-                                $badge = match($imp->status) {
-                                    'analyzed' => 'success',
-                                    'mapping_required' => 'warning text-dark',
-                                    'processing' => 'info',
-                                    'failed' => 'danger',
-                                    default => 'secondary',
-                                };
+                                switch ($imp->status) {
+                                    case 'analyzed':
+                                        $badge = 'success';
+                                        break;
+                                    case 'mapping_required':
+                                        $badge = 'warning text-dark';
+                                        break;
+                                    case 'processing':
+                                        $badge = 'info';
+                                        break;
+                                    case 'failed':
+                                        $badge = 'danger';
+                                        break;
+                                    default:
+                                        $badge = 'secondary';
+                                        break;
+                                }
                             @endphp
                             <span class="badge bg-{{ $badge }} fs-6">{{ strtoupper($imp->status) }}</span>
                         </div>

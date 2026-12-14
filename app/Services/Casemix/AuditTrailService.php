@@ -17,7 +17,7 @@ class AuditTrailService
         ?array $oldValues = null,
         ?array $newValues = null,
         ?int $userId = null,
-        ?Request $request = null,
+        ?Request $request = null
     ): ClaimAuditLog {
         $req = $request ?? (app()->bound('request') ? request() : null);
 
@@ -27,7 +27,7 @@ class AuditTrailService
             'entity_type' => $entityType,
             'entity_id' => $entityId,
             'no_sep' => $noSep,
-            'ip_address' => $req?->ip(),
+            'ip_address' => $req ? $req->ip() : null,
             'user_agent' => $req ? mb_substr((string) $req->userAgent(), 0, 250) : null,
             'old_values' => $oldValues,
             'new_values' => $newValues,

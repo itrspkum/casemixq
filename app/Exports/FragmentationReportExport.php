@@ -5,15 +5,19 @@ namespace App\Exports;
 use App\Models\FragmentationEpisode;
 use App\Models\FragmentationVisit;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class FragmentationReportExport implements Export, WithMultipleSheets
+class FragmentationReportExport implements WithMultipleSheets
 {
-    public function __construct(protected array $filters = []) {}
+    protected array $filters;
+
+    public function __construct(array $filters = [])
+    {
+        $this->filters = $filters;
+    }
 
     public function sheets(): array
     {
@@ -27,7 +31,12 @@ class FragmentationReportExport implements Export, WithMultipleSheets
 
 class FragmentationSummarySheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected array $filters = []) {}
+    protected array $filters;
+
+    public function __construct(array $filters = [])
+    {
+        $this->filters = $filters;
+    }
 
     public function title(): string
     {
@@ -71,7 +80,12 @@ class FragmentationSummarySheet implements FromCollection, WithHeadings, WithTit
 
 class FragmentationEpisodesSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected array $filters = []) {}
+    protected array $filters;
+
+    public function __construct(array $filters = [])
+    {
+        $this->filters = $filters;
+    }
 
     public function title(): string
     {
@@ -125,15 +139,15 @@ class FragmentationEpisodesSheet implements FromCollection, WithHeadings, WithTi
                 $ep->patient_mrn_masked ?: '-',
                 $ep->hospital_name ?: ($ep->hospital_code ?: '-'),
                 $ep->primary_icd10 ?: '-',
-                $ep->first_visit_date?->format('Y-m-d') ?? '-',
-                $ep->last_visit_date?->format('Y-m-d') ?? '-',
+                optional($ep->first_visit_date)->format('Y-m-d') ?? '-',
+                optional($ep->last_visit_date)->format('Y-m-d') ?? '-',
                 $ep->visit_count,
                 $ep->min_gap_days ?? '-',
                 $ep->detection_label,
                 $ep->verification_status_label,
                 $ep->verification_result ?: '-',
                 $ep->verifier_name ?: '-',
-                $ep->verified_at?->format('Y-m-d H:i') ?? '-',
+                optional($ep->verified_at)->format('Y-m-d H:i') ?? '-',
                 $ep->verifier_notes ?: '-',
                 is_array($recs) ? implode(' | ', $recs) : (string) $recs,
             ];
@@ -143,7 +157,12 @@ class FragmentationEpisodesSheet implements FromCollection, WithHeadings, WithTi
 
 class FragmentationVisitsSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected array $filters = []) {}
+    protected array $filters;
+
+    public function __construct(array $filters = [])
+    {
+        $this->filters = $filters;
+    }
 
     public function title(): string
     {
@@ -202,7 +221,7 @@ class FragmentationVisitsSheet implements FromCollection, WithHeadings, WithTitl
                 $v->no_peserta_masked ?: '-',
                 $v->patient_mrn_masked ?: '-',
                 $v->hospital_name ?: ($v->hospital_code ?: '-'),
-                $v->service_date?->format('Y-m-d') ?? '-',
+                optional($v->service_date)->format('Y-m-d') ?? '-',
                 $v->poli_name ?: '-',
                 $v->dpjp_name ?: '-',
                 $v->primary_icd10 ?: '-',
@@ -211,8 +230,8 @@ class FragmentationVisitsSheet implements FromCollection, WithHeadings, WithTitl
                 $v->days_since_previous !== null ? $v->days_since_previous.' hari' : '-',
                 strtoupper($v->status_color),
                 $v->detection_category,
-                $v->episode?->verification_status_label ?? '-',
-                $v->episode?->verification_result ?: '-',
+                optional($v->episode)->verification_status_label ?? '-',
+                optional($v->episode)->verification_result ?: '-',
                 $v->detection_reason ?: '-',
             ];
         });

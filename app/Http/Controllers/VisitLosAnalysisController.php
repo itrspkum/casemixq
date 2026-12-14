@@ -57,13 +57,7 @@ class VisitLosAnalysisController extends Controller
     {
         $filters = $this->extractFilters($request);
 
-        $audit->log(
-            action: 'visit_los_excel_exported',
-            entityType: 'CasemixClaim',
-            description: 'Laporan Excel Analisis Kunjungan & LOS diunduh.',
-            newValues: $filters,
-            request: $request,
-        );
+        $audit->log('visit_los_excel_exported', 'CasemixClaim', null, null, 'Laporan Excel Analisis Kunjungan & LOS diunduh.', null, $filters, null, $request);
 
         return Excel::download(
             new VisitLosAnalysisExport($service, $filters),
@@ -74,9 +68,9 @@ class VisitLosAnalysisController extends Controller
     protected function extractFilters(Request $request): array
     {
         return [
-            'jenis_pelayanan' => trim((string) $request->string('jenis_pelayanan')),
-            'dpjp_name' => trim((string) $request->string('dpjp_name')),
-            'search' => trim((string) $request->string('search')),
+            'jenis_pelayanan' => trim((string) (string) $request->input('jenis_pelayanan')),
+            'dpjp_name' => trim((string) (string) $request->input('dpjp_name')),
+            'search' => trim((string) (string) $request->input('search')),
         ];
     }
 

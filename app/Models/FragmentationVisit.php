@@ -49,19 +49,16 @@ class FragmentationVisit extends Model
         'patient_name_encrypted',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'service_date' => 'date',
-            'sep_date' => 'date',
-            'previous_service_date' => 'date',
-            'secondary_icd10_list' => 'array',
-            'missing_fields' => 'array',
-            'claim_value' => 'decimal:2',
-            'is_duplicate_sep' => 'boolean',
-            'patient_name_encrypted' => 'encrypted',
-        ];
-    }
+    protected $casts = [
+        'service_date' => 'date',
+        'sep_date' => 'date',
+        'previous_service_date' => 'date',
+        'secondary_icd10_list' => 'array',
+        'missing_fields' => 'array',
+        'claim_value' => 'decimal:2',
+        'is_duplicate_sep' => 'boolean',
+        'patient_name_encrypted' => 'encrypted',
+    ];
 
     public function episode(): BelongsTo
     {
@@ -80,10 +77,13 @@ class FragmentationVisit extends Model
 
     public function getStatusBadgeLabelAttribute(): string
     {
-        return match ($this->status_color) {
-            'red' => 'MERAH — Indikasi Fragmentasi',
-            'yellow' => 'KUNING — Perlu Verifikasi',
-            default => 'HIJAU — Tidak Terindikasi',
-        };
+        switch ($this->status_color) {
+            case 'red':
+                return 'MERAH — Indikasi Fragmentasi';
+            case 'yellow':
+                return 'KUNING — Perlu Verifikasi';
+            default:
+                return 'HIJAU — Tidak Terindikasi';
+        }
     }
 }

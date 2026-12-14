@@ -65,9 +65,7 @@ class CasemixClaim extends Model
         'raw_record_encrypted',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'admission_date' => 'date',
             'discharge_date' => 'date',
             'service_date' => 'date',
@@ -85,7 +83,6 @@ class CasemixClaim extends Model
             'patient_nik_encrypted' => 'encrypted',
             'raw_record_encrypted' => 'encrypted',
         ];
-    }
 
     public function import(): BelongsTo
     {

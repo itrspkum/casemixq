@@ -23,9 +23,7 @@ class ClaimFinancialAnalysis extends Model
         'basis_notes',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'current_claim_value' => 'decimal:2',
             'approved_value' => 'decimal:2',
             'actual_pending_value' => 'decimal:2',
@@ -36,7 +34,6 @@ class ClaimFinancialAnalysis extends Model
             'potential_after_verification' => 'decimal:2',
             'tariff_gap' => 'decimal:2',
         ];
-    }
 
     public function claim(): BelongsTo
     {

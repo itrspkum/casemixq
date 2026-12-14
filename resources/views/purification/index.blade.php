@@ -138,24 +138,30 @@
             <tbody>
                 @forelse($purifications as $item)
                     @php
-                        $badgeColor = match($item->purification_status) {
-                            'BERSIH' => 'success',
-                            'PERLU_PERBAIKAN' => 'warning text-dark',
-                            default => 'danger',
-                        };
+                        switch ($item->purification_status) {
+                            case 'BERSIH':
+                                $badgeColor = 'success';
+                                break;
+                            case 'PERLU_PERBAIKAN':
+                                $badgeColor = 'warning text-dark';
+                                break;
+                            default:
+                                $badgeColor = 'danger';
+                                break;
+                        }
                     @endphp
                     <tr>
                         <td>
                             <a href="{{ route('analysis.show', $item->claim_id) }}" class="fw-bold text-decoration-none">{{ $item->no_sep }}</a>
                             <div class="text-muted" style="font-size:0.76rem;">
-                                Terbit: {{ $item->sep_issue_date?->format('d/m/Y') ?? '-' }}
+                                Terbit: {{ optional($item->sep_issue_date)->format('d/m/Y') ?? '-' }}
                             </div>
                         </td>
                         <td>
-                            <span class="badge bg-{{ $item->claim?->jenis_pelayanan === 'RI' ? 'primary' : 'info' }}">{{ $item->claim?->jenis_pelayanan ?: '-' }}</span>
-                            <span class="badge bg-dark-subtle text-dark">{{ $item->claim?->primary_icd10 ?: '-' }}</span>
+                            <span class="badge bg-{{ optional($item->claim)->jenis_pelayanan === 'RI' ? 'primary' : 'info' }}">{{ optional($item->claim)->jenis_pelayanan ?: '-' }}</span>
+                            <span class="badge bg-dark-subtle text-dark">{{ optional($item->claim)->primary_icd10 ?: '-' }}</span>
                             <div class="text-muted" style="font-size:0.76rem;">
-                                {{ $item->claim?->poli_name ?: '-' }} | {{ $item->claim?->dpjp_name ?: '-' }}
+                                {{ optional($item->claim)->poli_name ?: '-' }} | {{ optional($item->claim)->dpjp_name ?: '-' }}
                             </div>
                         </td>
                         <td class="text-center">

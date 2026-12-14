@@ -25,16 +25,13 @@ class ParserProfile extends Model
         'is_active',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'has_header' => 'boolean',
             'signature_headers' => 'array',
             'column_mapping' => 'array',
             'is_system' => 'boolean',
             'is_active' => 'boolean',
         ];
-    }
 
     public function imports(): HasMany
     {

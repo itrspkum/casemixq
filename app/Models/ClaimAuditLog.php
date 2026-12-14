@@ -20,13 +20,10 @@ class ClaimAuditLog extends Model
         'description',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'old_values' => 'array',
             'new_values' => 'array',
         ];
-    }
 
     public function user(): BelongsTo
     {

@@ -18,13 +18,10 @@ class ClaimProcedure extends Model
         'notes',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'procedure_date' => 'date',
             'documented_in_report' => 'boolean',
         ];
-    }
 
     public function claim(): BelongsTo
     {

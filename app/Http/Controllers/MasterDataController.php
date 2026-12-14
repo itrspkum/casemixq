@@ -19,7 +19,7 @@ class MasterDataController extends Controller
 {
     public function index(Request $request): View
     {
-        $tab = $request->string('tab', 'coding')->toString();
+        $tab = (string) $request->input('tab', 'coding');
         $codingRefs = CodingReference::orderBy('code_system')->orderBy('code')->paginate(20, ['*'], 'coding_page')->withQueryString();
         $tariffRefs = TariffReference::orderBy('inacbg_code')->orderBy('severity_level')->paginate(20, ['*'], 'tariff_page')->withQueryString();
         $parserProfiles = ParserProfile::orderBy('name')->get();
@@ -117,13 +117,7 @@ class MasterDataController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        $audit->log(
-            action: 'master_user_created',
-            entityType: 'User',
-            entityId: $user->id,
-            description: "Master Data User login '{$user->name}' ditambahkan.",
-            request: $request,
-        );
+        $audit->log('master_user_created', 'User', $user->id, null, "Master Data User login '{$user->name}' ditambahkan.", null, null, null, $request);
 
         return redirect()->route('master.index', ['tab' => 'users'])
             ->with('success', "User '{$user->name}' berhasil ditambahkan ke Master Data User dan siap digunakan untuk login.");
@@ -154,11 +148,15 @@ class MasterDataController extends Controller
         $user->update($updateData);
 
         $audit->log(
-            action: 'master_user_updated',
-            entityType: 'User',
-            entityId: $user->id,
-            description: "Master Data User '{$oldName}' diperbarui menjadi '{$user->name}'".(filled($validated['password'] ?? null) ? ' (password diperbarui).' : '.'),
-            request: $request,
+            'master_user_updated',
+            'User',
+            $user->id,
+            null,
+            "Master Data User '{$oldName}' diperbarui menjadi '{$user->name}'".(filled($validated['password'] ?? null) ? ' (password diperbarui).' : '.'),
+            null,
+            null,
+            null,
+            $request
         );
 
         return redirect()->route('master.index', ['tab' => 'users'])
@@ -175,12 +173,7 @@ class MasterDataController extends Controller
         $name = $user->name;
         $user->delete();
 
-        $audit->log(
-            action: 'master_user_deleted',
-            entityType: 'User',
-            description: "Master Data User '{$name}' dihapus.",
-            request: $request,
-        );
+        $audit->log('master_user_deleted', 'User', null, null, "Master Data User '{$name}' dihapus.", null, null, null, $request);
 
         return redirect()->route('master.index', ['tab' => 'users'])
             ->with('success', "User '{$name}' berhasil dihapus dari Master Data User.");

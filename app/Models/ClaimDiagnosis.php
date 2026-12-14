@@ -19,13 +19,10 @@ class ClaimDiagnosis extends Model
         'notes',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'is_primary' => 'boolean',
             'documented_in_resume' => 'boolean',
         ];
-    }
 
     public function claim(): BelongsTo
     {

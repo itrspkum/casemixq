@@ -7,7 +7,12 @@ use Illuminate\Support\Collection;
 
 class FragmentationAiService
 {
-    public function __construct(protected AiEngineService $aiEngine) {}
+    protected AiEngineService $aiEngine;
+
+    public function __construct(AiEngineService $aiEngine)
+    {
+        $this->aiEngine = $aiEngine;
+    }
 
     /**
      * Hasilkan analisis AI berbasis bukti aktual untuk satu episode klaim fragmentasi.
@@ -16,7 +21,7 @@ class FragmentationAiService
      */
     public function analyzeEpisode(FragmentationEpisode $episode, Collection $visits, array $bpjsContext = []): array
     {
-        $orderedVisits = $visits->sortBy(fn ($v) => ($v->service_date?->format('Y-m-d') ?? '9999-99-99').'-'.str_pad((string) $v->id, 10, '0', STR_PAD_LEFT))->values();
+        $orderedVisits = $visits->sortBy(fn ($v) => (optional($v->service_date)->format('Y-m-d') ?? '9999-99-99').'-'.str_pad((string) $v->id, 10, '0', STR_PAD_LEFT))->values();
 
         $temuan = $this->buildTemuanSistem($episode, $orderedVisits);
         $analisisRisiko = $this->buildAnalisisRisiko($episode, $orderedVisits, $bpjsContext);
@@ -36,7 +41,7 @@ class FragmentationAiService
             'selisih_hari_maksimal' => $episode->max_gap_days,
             'daftar_kunjungan_anonim' => $orderedVisits->values()->map(fn ($v, $idx) => [
                 'kunjungan_ke' => $idx + 1,
-                'tanggal_pelayanan' => $v->service_date?->format('Y-m-d'),
+                'tanggal_pelayanan' => optional($v->service_date)->format('Y-m-d'),
                 'poli' => $v->poli_name,
                 'diagnosis_utama' => $v->primary_icd10,
                 'selisih_hari_dari_sebelumnya' => $v->days_since_previous,
@@ -66,7 +71,7 @@ class FragmentationAiService
             'evidence_summary' => [
                 'visit_count' => $orderedVisits->count(),
                 'sep_numbers' => $orderedVisits->pluck('no_sep')->values()->all(),
-                'visit_dates' => $orderedVisits->map(fn ($v) => $v->service_date?->format('Y-m-d'))->values()->all(),
+                'visit_dates' => $orderedVisits->map(fn ($v) => optional($v->service_date)->format('Y-m-d'))->values()->all(),
                 'gaps' => $orderedVisits->pluck('days_since_previous')->filter(fn ($d) => $d !== null)->values()->all(),
                 'icd10_codes' => $orderedVisits->pluck('primary_icd10')->filter()->unique()->values()->all(),
             ],

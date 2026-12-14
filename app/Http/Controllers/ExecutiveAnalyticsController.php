@@ -54,14 +54,7 @@ class ExecutiveAnalyticsController extends Controller
             'Kapasitas tempat tidur RS untuk estimasi BOR/okupansi'
         );
 
-        $audit->log(
-            action: 'executive_bed_capacity_updated',
-            entityType: 'SystemSetting',
-            description: "Kapasitas tempat tidur RS diperbarui dari {$old} menjadi {$new} TT.",
-            oldValues: ['hospital_bed_count' => $old],
-            newValues: ['hospital_bed_count' => $new],
-            request: $request,
-        );
+        $audit->log('executive_bed_capacity_updated', 'SystemSetting', null, null, "Kapasitas tempat tidur RS diperbarui dari {$old} menjadi {$new} TT.", ['hospital_bed_count' => $old], ['hospital_bed_count' => $new], null, $request);
 
         return redirect()
             ->route('executive.financial-performance')
@@ -92,13 +85,7 @@ class ExecutiveAnalyticsController extends Controller
     {
         $filters = $this->extractFilters($request);
 
-        $audit->log(
-            action: 'executive_analytics_excel_exported',
-            entityType: 'CasemixClaim',
-            description: 'Laporan Excel Analisis Eksekutif diunduh.',
-            newValues: $filters,
-            request: $request,
-        );
+        $audit->log('executive_analytics_excel_exported', 'CasemixClaim', null, null, 'Laporan Excel Analisis Eksekutif diunduh.', null, $filters, null, $request);
 
         return Excel::download(
             new ExecutiveAnalyticsExport($service, $filters),
@@ -109,9 +96,9 @@ class ExecutiveAnalyticsController extends Controller
     protected function extractFilters(Request $request): array
     {
         return [
-            'jenis_pelayanan' => trim((string) $request->string('jenis_pelayanan')),
-            'dpjp_name' => trim((string) $request->string('dpjp_name')),
-            'search' => trim((string) $request->string('search')),
+            'jenis_pelayanan' => trim((string) (string) $request->input('jenis_pelayanan')),
+            'dpjp_name' => trim((string) (string) $request->input('dpjp_name')),
+            'search' => trim((string) (string) $request->input('search')),
         ];
     }
 

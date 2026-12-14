@@ -4,21 +4,27 @@ namespace App\Jobs;
 
 use App\Models\CasemixImport;
 use App\Services\Casemix\ClaimIngestionService;
+use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Throwable;
 
 class ProcessCasemixImportJob implements ShouldQueue
 {
-    use InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $tries = 2;
 
     public int $timeout = 300;
 
-    public function __construct(public int $importId) {}
+    public int $importId;
+
+    public function __construct(int $importId)
+    {
+        $this->importId = $importId;
+    }
 
     public function handle(ClaimIngestionService $ingestionService): void
     {

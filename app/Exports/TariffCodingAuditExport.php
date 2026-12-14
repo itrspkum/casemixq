@@ -4,18 +4,21 @@ namespace App\Exports;
 
 use App\Services\Casemix\TariffCodingAuditService;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class TariffCodingAuditExport implements Export, WithMultipleSheets
+class TariffCodingAuditExport implements WithMultipleSheets
 {
-    public function __construct(
-        protected TariffCodingAuditService $auditService,
-        protected array $filters = [],
-    ) {}
+    protected TariffCodingAuditService $auditService;
+    protected array $filters;
+
+    public function __construct(TariffCodingAuditService $auditService, array $filters = [])
+    {
+        $this->auditService = $auditService;
+        $this->filters = $filters;
+    }
 
     public function sheets(): array
     {
@@ -33,7 +36,12 @@ class TariffCodingAuditExport implements Export, WithMultipleSheets
 
 class Icd10AuditSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $cases) {}
+    protected Collection $cases;
+
+    public function __construct(Collection $cases)
+    {
+        $this->cases = $cases;
+    }
 
     public function title(): string
     {
@@ -66,7 +74,12 @@ class Icd10AuditSheet implements FromCollection, WithHeadings, WithTitle
 
 class CrossCheckMatrixSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected array $matrix) {}
+    protected array $matrix;
+
+    public function __construct(array $matrix)
+    {
+        $this->matrix = $matrix;
+    }
 
     public function title(): string
     {
@@ -93,7 +106,12 @@ class CrossCheckMatrixSheet implements FromCollection, WithHeadings, WithTitle
 
 class CrossCheckMismatchSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected Collection $mismatches) {}
+    protected Collection $mismatches;
+
+    public function __construct(Collection $mismatches)
+    {
+        $this->mismatches = $mismatches;
+    }
 
     public function title(): string
     {

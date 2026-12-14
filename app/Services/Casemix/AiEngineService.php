@@ -22,7 +22,7 @@ class AiEngineService
                 $ollamaReachable = true;
                 $ollamaModels = collect($resp->json('models', []))->pluck('name')->all();
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             $ollamaReachable = false;
         }
 
@@ -93,7 +93,7 @@ class AiEngineService
 
                 return $text !== '' ? $text : null;
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             return null;
         }
 
@@ -127,7 +127,7 @@ class AiEngineService
 
                 return $text !== '' ? $text : null;
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             return null;
         }
 

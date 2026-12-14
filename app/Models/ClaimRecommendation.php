@@ -24,14 +24,11 @@ class ClaimRecommendation extends Model
         'followup_updated_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'source_data' => 'array',
             'financial_impact' => 'decimal:2',
             'followup_updated_at' => 'datetime',
         ];
-    }
 
     public function claim(): BelongsTo
     {

@@ -11,11 +11,17 @@
     </a>
     <div class="d-flex gap-2 align-items-center">
         @php
-            $sevBadge = match($episode->severity_status) {
-                'red' => 'bg-danger',
-                'yellow' => 'bg-warning text-dark',
-                default => 'bg-success',
-            };
+            switch ($episode->severity_status) {
+                case 'red':
+                    $sevBadge = 'bg-danger';
+                    break;
+                case 'yellow':
+                    $sevBadge = 'bg-warning text-dark';
+                    break;
+                default:
+                    $sevBadge = 'bg-success';
+                    break;
+            }
         @endphp
         <span class="badge {{ $sevBadge }} fs-6">{{ $episode->detection_label }}</span>
         <span class="badge bg-dark fs-6">{{ $episode->verification_status_label }}</span>
@@ -36,7 +42,7 @@
                 @endif
                 <tr><td class="text-muted">Rumah Sakit</td><td class="fw-semibold">{{ $episode->hospital_name ?: ($episode->hospital_code ?: 'Tidak Tersedia') }} <small class="text-muted">({{ $episode->hospital_code ?: '-' }})</small></td></tr>
                 <tr><td class="text-muted">Diagnosis Utama Fokus</td><td><span class="badge bg-dark">{{ $episode->primary_icd10 ?: '-' }}</span> {{ $episode->primary_icd10_desc ?: '' }}</td></tr>
-                <tr><td class="text-muted">Rentang Kunjungan</td><td>{{ $episode->first_visit_date?->format('d/m/Y') ?? '-' }} s/d {{ $episode->last_visit_date?->format('d/m/Y') ?? '-' }} ({{ $episode->visit_count }} kunjungan)</td></tr>
+                <tr><td class="text-muted">Rentang Kunjungan</td><td>{{ optional($episode->first_visit_date)->format('d/m/Y') ?? '-' }} s/d {{ optional($episode->last_visit_date)->format('d/m/Y') ?? '-' }} ({{ $episode->visit_count }} kunjungan)</td></tr>
                 <tr><td class="text-muted">Selisih Hari Antarkunjungan</td><td class="fw-bold text-danger">{{ $episode->min_gap_days !== null ? $episode->min_gap_days . ' hari' . ($episode->max_gap_days !== $episode->min_gap_days ? ' s/d ' . $episode->max_gap_days . ' hari' : '') : '-' }}</td></tr>
             </table>
         </div>
@@ -106,16 +112,28 @@
     <div class="position-relative ps-4 border-start border-2 border-primary-subtle">
         @foreach($allPatientVisits as $index => $v)
             @php
-                $dotBg = match($v->status_color) {
-                    'red' => 'bg-danger',
-                    'yellow' => 'bg-warning',
-                    default => 'bg-success',
-                };
-                $cardBorder = match($v->status_color) {
-                    'red' => 'border-danger',
-                    'yellow' => 'border-warning',
-                    default => 'border-success',
-                };
+                switch ($v->status_color) {
+                    case 'red':
+                        $dotBg = 'bg-danger';
+                        break;
+                    case 'yellow':
+                        $dotBg = 'bg-warning';
+                        break;
+                    default:
+                        $dotBg = 'bg-success';
+                        break;
+                }
+                switch ($v->status_color) {
+                    case 'red':
+                        $cardBorder = 'border-danger';
+                        break;
+                    case 'yellow':
+                        $cardBorder = 'border-warning';
+                        break;
+                    default:
+                        $cardBorder = 'border-success';
+                        break;
+                }
             @endphp
             <div class="position-relative mb-3 pb-2">
                 <span class="position-absolute translate-middle rounded-circle {{ $dotBg }}" style="width:14px;height:14px;left:-1.55rem;top:1.1rem;"></span>
@@ -123,7 +141,7 @@
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div>
                             <span class="badge bg-dark me-1">Kunjungan #{{ $index + 1 }}</span>
-                            <span class="fw-bold text-primary">{{ $v->service_date?->format('d F Y') ?? 'Tanggal Tidak Tersedia' }}</span>
+                            <span class="fw-bold text-primary">{{ optional($v->service_date)->format('d F Y') ?? 'Tanggal Tidak Tersedia' }}</span>
                             <span class="text-muted small ms-2">SEP: <strong>{{ $v->no_sep }}</strong></span>
                             @if($v->episode_id === $episode->id)
                                 <span class="badge bg-info-subtle text-info-emphasis ms-1">Episode Ini</span>

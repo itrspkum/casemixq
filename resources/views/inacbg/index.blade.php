@@ -70,14 +70,14 @@
                 @forelse($groupingReviews as $g)
                     <tr>
                         <td>
-                            <a href="{{ route('analysis.show', $g->claim_id) }}" class="fw-bold text-decoration-none">{{ $g->claim?->no_sep }}</a>
-                            <div class="text-muted">{{ $g->claim?->patient_name_masked ?: '-' }} | {{ $g->claim?->dpjp_name ?: '-' }}</div>
+                            <a href="{{ route('analysis.show', $g->claim_id) }}" class="fw-bold text-decoration-none">{{ optional($g->claim)->no_sep }}</a>
+                            <div class="text-muted">{{ optional($g->claim)->patient_name_masked ?: '-' }} | {{ optional($g->claim)->dpjp_name ?: '-' }}</div>
                         </td>
                         <td>{{ $g->inacbg_code ?: 'UNGROUPED' }} (Sev {{ $g->severity_level }})</td>
                         <td class="text-primary fw-bold">{{ $g->suggested_inacbg_code ?: '-' }} @if($g->suggested_severity_level) (Sev {{ $g->suggested_severity_level }}) @endif</td>
                         <td><span class="badge bg-warning text-dark">{{ strtoupper($g->grouping_match_status) }}</span></td>
                         <td>{{ $g->grouper_notes }}</td>
-                        <td class="text-end fw-semibold">Rp {{ number_format($g->claim?->financialAnalysis?->potential_after_verification ?? 0, 0, ',', '.') }}</td>
+                        <td class="text-end fw-semibold">Rp {{ number_format(optional(optional($g->claim)->financialAnalysis)->potential_after_verification ?? 0, 0, ',', '.') }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="6" class="text-center text-muted py-4">Semua grouping telah sesuai atau belum ada data.</td></tr>

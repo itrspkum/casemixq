@@ -102,7 +102,7 @@
                     <tr>
                         <td>
                             <a href="{{ route('analysis.show', $c->id) }}" class="fw-bold text-decoration-none">{{ $c->no_sep }}</a>
-                            <div class="text-muted" style="font-size:0.75rem;">{{ $c->service_date?->format('d/m/Y') ?? '-' }} | {{ strtoupper($c->claim_status) }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ optional($c->service_date)->format('d/m/Y') ?? '-' }} | {{ strtoupper($c->claim_status) }}</div>
                         </td>
                         <td>
                             <div class="fw-semibold">{{ $c->patient_name_masked ?: '-' }}</div>

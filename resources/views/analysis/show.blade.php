@@ -17,7 +17,7 @@
             </button>
         </form>
     @else
-        <span class="badge bg-success fs-6"><i class="bi bi-shield-check me-1"></i>{{ $claim->riskAssessment?->verification_label ?? 'PERLU VERIFIKASI REKAM MEDIS' }}</span>
+        <span class="badge bg-success fs-6"><i class="bi bi-shield-check me-1"></i>{{ optional($claim->riskAssessment)->verification_label ?? 'PERLU VERIFIKASI REKAM MEDIS' }}</span>
     @endif
 </div>
 
@@ -31,10 +31,10 @@
                 <tr><td class="text-muted">No. RM / Kartu BPJS</td><td>{{ $claim->patient_mrn_masked ?: '-' }} / {{ $claim->no_peserta_masked ?: '-' }}</td></tr>
                 <tr><td class="text-muted">Rumah Sakit</td><td>{{ $claim->hospital_name ?: ($claim->hospital_code ?: '-') }} @if($claim->hospital_code) ({{ $claim->hospital_code }}) @endif</td></tr>
                 <tr><td class="text-muted">Jenis / Kelas</td><td>{{ $claim->jenis_pelayanan ?: '-' }} / Kelas {{ $claim->kelas_rawat ?: '-' }}</td></tr>
-                <tr><td class="text-muted">Tgl Layanan / SEP</td><td>{{ $claim->service_date?->format('d/m/Y') ?? '-' }} (SEP: {{ $claim->sep_date?->format('d/m/Y') ?? '-' }})</td></tr>
-                <tr><td class="text-muted">Tgl Masuk - Keluar</td><td>{{ $claim->admission_date?->format('d/m/Y') ?? '-' }} s/d {{ $claim->discharge_date?->format('d/m/Y') ?? '-' }} ({{ $claim->los_days }} hr)</td></tr>
+                <tr><td class="text-muted">Tgl Layanan / SEP</td><td>{{ optional($claim->service_date)->format('d/m/Y') ?? '-' }} (SEP: {{ optional($claim->sep_date)->format('d/m/Y') ?? '-' }})</td></tr>
+                <tr><td class="text-muted">Tgl Masuk - Keluar</td><td>{{ optional($claim->admission_date)->format('d/m/Y') ?? '-' }} s/d {{ optional($claim->discharge_date)->format('d/m/Y') ?? '-' }} ({{ $claim->los_days }} hr)</td></tr>
                 <tr><td class="text-muted">Poli / DPJP</td><td>{{ $claim->poli_name ?: '-' }} / {{ $claim->dpjp_name ?: '-' }}</td></tr>
-                <tr><td class="text-muted">File Sumber TXT</td><td><small>{{ $claim->import?->original_filename ?? '-' }}</small></td></tr>
+                <tr><td class="text-muted">File Sumber TXT</td><td><small>{{ optional($claim->import)->original_filename ?? '-' }}</small></td></tr>
                 <tr><td class="text-muted">Status Klaim TXT</td><td><span class="badge bg-secondary">{{ strtoupper($claim->claim_status) }}</span> @if($claim->pending_actual_reason) <small class="text-danger d-block">{{ $claim->pending_actual_reason }}</small> @endif</td></tr>
             </table>
         </div>

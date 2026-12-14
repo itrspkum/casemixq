@@ -24,16 +24,13 @@ class ClaimRiskAssessment extends Model
         'ai_summary',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'is_actual_pending' => 'boolean',
             'risk_categories_triggered' => 'array',
             'risk_factors' => 'array',
             'mismatched_data' => 'array',
             'required_documents' => 'array',
         ];
-    }
 
     public function claim(): BelongsTo
     {

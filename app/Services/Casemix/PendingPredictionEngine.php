@@ -129,7 +129,7 @@ class PendingPredictionEngine
             $triggered['pending_data_pelayanan'] = 25;
             $triggered['pending_ketidaksesuaian_episode'] = 20;
             $factors[] = 'Tanggal masuk/keluar pelayanan tidak lengkap atau tidak konsisten.';
-            $mismatches[] = ['field' => 'dates', 'value' => [$claim->admission_date?->format('Y-m-d'), $claim->discharge_date?->format('Y-m-d')], 'issue' => 'Tanggal pulang lebih awal dari tanggal masuk'];
+            $mismatches[] = ['field' => 'dates', 'value' => [optional($claim->admission_date)->format('Y-m-d'), optional($claim->discharge_date)->format('Y-m-d')], 'issue' => 'Tanggal pulang lebih awal dari tanggal masuk'];
         }
         if ($claim->jenis_pelayanan === 'RI' && $claim->los_days === 1 && $severity >= 2) {
             $score += 15;
@@ -164,12 +164,20 @@ class PendingPredictionEngine
 
         $score = max(0, min(100, $score));
         $riskCategory = $this->scoreToCategory($score);
-        $priority = match ($riskCategory) {
-            'SANGAT_TINGGI' => 'KRITIS',
-            'TINGGI' => 'TINGGI',
-            'SEDANG' => 'SEDANG',
-            default => 'RENDAH',
-        };
+        switch ($riskCategory) {
+            case 'SANGAT_TINGGI':
+                $priority = 'KRITIS';
+                break;
+            case 'TINGGI':
+                $priority = 'TINGGI';
+                break;
+            case 'SEDANG':
+                $priority = 'SEDANG';
+                break;
+            default:
+                $priority = 'RENDAH';
+                break;
+        }
 
         arsort($triggered);
         $primaryPendingType = array_key_first($triggered) ?? 'pending_resume_medis';
@@ -205,12 +213,16 @@ class PendingPredictionEngine
 
     public function scoreToCategory(int $score): string
     {
-        return match (true) {
-            $score >= 81 => 'SANGAT_TINGGI',
-            $score >= 61 => 'TINGGI',
-            $score >= 31 => 'SEDANG',
-            default => 'RENDAH',
-        };
+        switch (true) {
+            case $score >= 81:
+                return 'SANGAT_TINGGI';
+            case $score >= 61:
+                return 'TINGGI';
+            case $score >= 31:
+                return 'SEDANG';
+            default:
+                return 'RENDAH';
+        }
     }
 
     protected function buildPreventionText(string $category, bool $isActualPending, string $primaryType, array $docs): string

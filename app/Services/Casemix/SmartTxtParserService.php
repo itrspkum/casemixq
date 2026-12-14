@@ -136,8 +136,8 @@ class SmartTxtParserService
             'delimiter_label' => $delimiterInfo['label'],
             'record_structure' => $recordStructure,
             'has_header' => $hasHeader,
-            'detected_format' => $metaFormat ?? ($matchedProfile?->name ?? 'Delimited TXT (Perlu Pemetaan)'),
-            'detected_version' => $metaVersion ?? $matchedProfile?->version,
+            'detected_format' => $metaFormat ?? (optional($matchedProfile)->name ?? 'Delimited TXT (Perlu Pemetaan)'),
+            'detected_version' => $metaVersion ?? optional($matchedProfile)->version,
             'meta_hospital_code' => $metaHospitalCode,
             'meta_hospital_name' => $metaHospitalName,
             'matched_profile' => $matchedProfile,
@@ -214,10 +214,10 @@ class SmartTxtParserService
             ];
         }
 
-        $diagSep = $profile?->diagnosis_separator ?: ';';
-        $procSep = $profile?->procedure_separator ?: ';';
-        $decimalSep = $profile?->decimal_separator ?: '.';
-        $dateFormat = $profile?->date_format ?: 'Y-m-d';
+        $diagSep = optional($profile)->diagnosis_separator ?: ';';
+        $procSep = optional($profile)->procedure_separator ?: ';';
+        $decimalSep = optional($profile)->decimal_separator ?: '.';
+        $dateFormat = optional($profile)->date_format ?: 'Y-m-d';
 
         $records = [];
         $errors = [];
@@ -328,10 +328,10 @@ class SmartTxtParserService
                 'patient_name' => $getField('patient_name'),
                 'patient_mrn' => $getField('patient_mrn'),
                 'patient_nik' => $getField('patient_nik'),
-                'admission_date' => $admissionDate?->format('Y-m-d'),
-                'discharge_date' => $dischargeDate?->format('Y-m-d'),
-                'service_date' => $serviceDate?->format('Y-m-d'),
-                'sep_date' => $sepDate?->format('Y-m-d'),
+                'admission_date' => optional($admissionDate)->format('Y-m-d'),
+                'discharge_date' => optional($dischargeDate)->format('Y-m-d'),
+                'service_date' => optional($serviceDate)->format('Y-m-d'),
+                'sep_date' => optional($sepDate)->format('Y-m-d'),
                 'los_days' => $losDays,
                 'jenis_pelayanan' => $jenisPelayanan,
                 'kelas_rawat' => $kelasRawat,
@@ -510,7 +510,7 @@ class SmartTxtParserService
 
     protected function resolveColumnMapping(array $headers, ?ParserProfile $profile): array
     {
-        $defaultAliases = $profile?->column_mapping ?? [
+        $defaultAliases = optional($profile)->column_mapping ?? [
             'no_sep' => ['NO_SEP', 'SEP', 'NOMOR_SEP', 'NOSEP', 'NO.SEP'],
             'no_peserta' => ['NO_KARTU', 'NO_PESERTA', 'NOKARTU', 'NOMOR_KARTU', 'NO_BPJS', 'NOBPJS', 'KARTU_BPJS'],
             'patient_name' => ['NAMA_PASIEN', 'NAMA', 'PATIENT_NAME', 'NAMA_PESERTA'],
@@ -644,12 +644,12 @@ class SmartTxtParserService
                 if ($dt !== false) {
                     return $dt->startOfDay();
                 }
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
             }
         }
         try {
             return Carbon::parse($clean)->startOfDay();
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
             return null;
         }
     }
@@ -768,12 +768,16 @@ class SmartTxtParserService
         }
 
         if ($inacbgCode && preg_match('/-(III|II|I|0)$/', $inacbgCode, $m)) {
-            return match ($m[1]) {
-                'III' => 3,
-                'II' => 2,
-                'I' => 1,
-                default => 0,
-            };
+            switch ($m[1]) {
+                case 'III':
+                    return 3;
+                case 'II':
+                    return 2;
+                case 'I':
+                    return 1;
+                default:
+                    return 0;
+            }
         }
 
         return 0;

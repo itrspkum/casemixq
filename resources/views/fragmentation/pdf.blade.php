@@ -57,7 +57,7 @@
             @forelse($visits as $i => $v)
                 @php
                     $cls = $v->status_color === 'red' ? 'badge-red' : ($v->status_color === 'yellow' ? 'badge-yellow' : 'badge-green');
-                    $recs = $v->episode?->ai_analysis['rekomendasi'] ?? [];
+                    $recs = optional($v->episode)->ai_analysis['rekomendasi'] ?? [];
                     $recText = is_array($recs) && !empty($recs) ? $recs[0] : ($v->detection_reason ?? '-');
                 @endphp
                 <tr>
@@ -71,13 +71,13 @@
                         {{ $v->no_sep }}<br>
                         <span style="color:#64748b;">{{ $v->poli_name ?: '-' }}</span>
                     </td>
-                    <td>{{ $v->service_date?->format('d/m/Y') ?? '-' }}</td>
+                    <td>{{ optional($v->service_date)->format('d/m/Y') ?? '-' }}</td>
                     <td><strong>{{ $v->primary_icd10 ?: '-' }}</strong></td>
                     <td>{{ $v->days_since_previous !== null ? $v->days_since_previous.' hari' : '-' }}</td>
                     <td><span class="{{ $cls }}">{{ strtoupper($v->status_color) }}</span></td>
                     <td>
-                        {{ $v->episode?->verification_status_label ?? '-' }}<br>
-                        <span style="color:#475569;">{{ $v->episode?->verification_result ?: '' }}</span>
+                        {{ optional($v->episode)->verification_status_label ?? '-' }}<br>
+                        <span style="color:#475569;">{{ optional($v->episode)->verification_result ?: '' }}</span>
                     </td>
                     <td>{{ $recText }}</td>
                 </tr>

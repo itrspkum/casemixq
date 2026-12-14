@@ -15,14 +15,11 @@ class SystemSetting extends Model
         'description',
     ];
 
-    protected function casts(): array
-    {
-        return [
-            'is_encrypted' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_encrypted' => 'boolean',
+    ];
 
-    public static function getValue(string $key, mixed $default = null): mixed
+    public static function getValue(string $key, $default = null)
     {
         $setting = static::where('key', $key)->first();
         if (! $setting) {
@@ -32,7 +29,7 @@ class SystemSetting extends Model
         if ($setting->is_encrypted && filled($setting->value)) {
             try {
                 return Crypt::decryptString($setting->value);
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
                 return $default;
             }
         }
@@ -40,7 +37,7 @@ class SystemSetting extends Model
         return $setting->value ?? $default;
     }
 
-    public static function setValue(string $key, mixed $value, string $group = 'general', bool $encrypt = false, ?string $description = null): void
+    public static function setValue(string $key, $value, string $group = 'general', bool $encrypt = false, ?string $description = null): void
     {
         $stored = $value;
         if ($encrypt && filled($value)) {

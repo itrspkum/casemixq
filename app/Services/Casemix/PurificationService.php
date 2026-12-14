@@ -88,10 +88,10 @@ class PurificationService
                         'holiday_name' => $eval['holiday_name'],
                         'issues' => $eval['issues'],
                         'recommendations' => $eval['recommendations'],
-                        'followup_status' => $existing?->followup_status ?? 'belum_diperiksa',
-                        'verifier_name' => $existing?->verifier_name,
-                        'verified_at' => $existing?->verified_at,
-                        'verifier_notes' => $existing?->verifier_notes,
+                        'followup_status' => optional($existing)->followup_status ?? 'belum_diperiksa',
+                        'verifier_name' => optional($existing)->verifier_name,
+                        'verified_at' => optional($existing)->verified_at,
+                        'verifier_notes' => optional($existing)->verifier_notes,
                     ]
                 );
 
@@ -274,7 +274,7 @@ class PurificationService
         }
 
         return [
-            'sep_issue_date' => $sepIssueDate?->format('Y-m-d'),
+            'sep_issue_date' => optional($sepIssueDate)->format('Y-m-d'),
             'cleanliness_score' => $score,
             'purification_status' => $status,
             'is_duplicate' => $isDuplicate,

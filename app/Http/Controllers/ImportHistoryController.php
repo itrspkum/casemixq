@@ -26,13 +26,7 @@ class ImportHistoryController extends Controller
     {
         $ingestionService->processImport($import);
 
-        $audit->log(
-            action: 'import_reanalyzed',
-            entityType: 'CasemixImport',
-            entityId: $import->id,
-            description: "Analisis ulang dijalankan pada batch {$import->batch_code}.",
-            request: $request,
-        );
+        $audit->log('import_reanalyzed', 'CasemixImport', $import->id, null, "Analisis ulang dijalankan pada batch {$import->batch_code}.", null, null, null, $request);
 
         return back()->with('success', "Batch {$import->batch_code} berhasil dianalisis ulang.");
     }
@@ -45,12 +39,7 @@ class ImportHistoryController extends Controller
         }
         $import->delete();
 
-        $audit->log(
-            action: 'import_deleted',
-            entityType: 'CasemixImport',
-            description: "Batch {$batch} beserta file TXT privat dihapus.",
-            request: $request,
-        );
+        $audit->log('import_deleted', 'CasemixImport', null, null, "Batch {$batch} beserta file TXT privat dihapus.", null, null, null, $request);
 
         return back()->with('success', "Riwayat batch {$batch} berhasil dihapus.");
     }

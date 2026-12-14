@@ -21,12 +21,9 @@ class ClaimGrouping extends Model
         'metadata',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'metadata' => 'array',
         ];
-    }
 
     public function claim(): BelongsTo
     {

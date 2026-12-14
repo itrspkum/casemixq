@@ -104,7 +104,7 @@
                                     <span class="badge bg-light text-dark border">{{ $claim->primary_icd10 ?: '-' }}</span>
                                     <small class="d-block text-muted">{{ $claim->inacbg_code ?: '-' }}</small>
                                 </td>
-                                <td class="text-end fw-bold text-success">+Rp {{ number_format((float) ($claim->financialAnalysis?->potential_after_verification ?? 0), 0, ',', '.') }}</td>
+                                <td class="text-end fw-bold text-success">+Rp {{ number_format((float) (optional($claim->financialAnalysis)->potential_after_verification ?? 0), 0, ',', '.') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -138,7 +138,7 @@
                                     <small class="text-muted">{{ $claim->dpjp_name ?: '-' }}</small>
                                 </td>
                                 <td>
-                                    <span class="badge bg-danger-subtle text-danger">Skor {{ $claim->riskAssessment?->pending_risk_score ?? 0 }}</span>
+                                    <span class="badge bg-danger-subtle text-danger">Skor {{ optional($claim->riskAssessment)->pending_risk_score ?? 0 }}</span>
                                     <small class="d-block text-muted">{{ strtoupper($claim->claim_status) }}</small>
                                 </td>
                                 <td class="text-end fw-bold {{ $diff >= 0 ? 'text-success' : 'text-danger' }}">

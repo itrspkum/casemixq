@@ -125,7 +125,7 @@ class TxtUploadController extends Controller
 
             $import = CasemixImport::create([
                 'user_id' => $request->user()->id,
-                'parser_profile_id' => $matchedProfile?->id,
+                'parser_profile_id' => optional($matchedProfile)->id,
                 'batch_code' => $batchCode,
                 'original_filename' => $origName,
                 'stored_path' => $storedName,
@@ -144,14 +144,7 @@ class TxtUploadController extends Controller
                 'total_rows' => $inspection['total_data_rows'],
             ]);
 
-            $audit->log(
-                action: 'txt_uploaded',
-                entityType: 'CasemixImport',
-                entityId: $import->id,
-                description: "Upload file TXT {$import->original_filename} menggantikan data sebelumnya (Encoding {$import->detected_encoding}, Delimiter {$import->detected_delimiter}).",
-                newValues: ['filename' => $origName, 'mapping_required' => $inspection['mapping_required']],
-                request: $request,
-            );
+            $audit->log('txt_uploaded', 'CasemixImport', $import->id, null, "Upload file TXT {$import->original_filename} menggantikan data sebelumnya (Encoding {$import->detected_encoding}, Delimiter {$import->detected_delimiter}).", null, ['filename' => $origName, 'mapping_required' => $inspection['mapping_required']], null, $request);
 
             if ($inspection['mapping_required']) {
                 $mappingNeededImports[] = $import;
@@ -265,14 +258,7 @@ class TxtUploadController extends Controller
             'status' => 'pending',
         ]);
 
-        $audit->log(
-            action: 'txt_manual_mapping_applied',
-            entityType: 'CasemixImport',
-            entityId: $import->id,
-            description: "Pemetaan kolom manual diterapkan untuk {$import->original_filename}.",
-            newValues: $import->mapping_override,
-            request: $request,
-        );
+        $audit->log('txt_manual_mapping_applied', 'CasemixImport', $import->id, null, "Pemetaan kolom manual diterapkan untuk {$import->original_filename}.", null, $import->mapping_override, null, $request);
 
         if ($request->input('process_mode', 'sync') === 'queue') {
             ProcessCasemixImportJob::dispatch($import->id);

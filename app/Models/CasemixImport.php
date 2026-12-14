@@ -35,9 +35,7 @@ class CasemixImport extends Model
         'completed_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'header_columns' => 'array',
             'preview_rows' => 'array',
             'mapping_override' => 'array',
@@ -46,7 +44,6 @@ class CasemixImport extends Model
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
         ];
-    }
 
     public function user(): BelongsTo
     {

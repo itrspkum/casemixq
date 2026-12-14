@@ -79,7 +79,7 @@
                         <td>
                             <span class="badge bg-{{ $claim->jenis_pelayanan === 'RI' ? 'primary' : 'info' }}">{{ $claim->jenis_pelayanan ?: '-' }}</span>
                             <span class="text-muted">Kls {{ $claim->kelas_rawat }} | {{ $claim->los_days }} hr</span>
-                            <div class="text-muted" style="font-size:0.75rem;">{{ $claim->service_date?->format('d/m/Y') ?? '-' }}</div>
+                            <div class="text-muted" style="font-size:0.75rem;">{{ optional($claim->service_date)->format('d/m/Y') ?? '-' }}</div>
                         </td>
                         <td>
                             <span class="badge bg-dark-subtle text-dark">{{ $claim->primary_icd10 ?: '-' }}</span>

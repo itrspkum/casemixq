@@ -37,7 +37,7 @@
 <div class="page-break">
     <div class="header-bar">
         <h1>AI CASEMIX RS PKU Muhammadiyah Pamotan — LAPORAN EKSEKUTIF DIREKSI</h1>
-        <p>{{ $d['hospitalName'] }} (Kode Faskes: {{ $d['hospitalCode'] }} | Kelas {{ $d['hospitalClass'] }}) | Batch: {{ $selectedImport?->batch_code ?? 'Agregat' }} | Tanggal: {{ now()->format('d/m/Y H:i') }}</p>
+        <p>{{ $d['hospitalName'] }} (Kode Faskes: {{ $d['hospitalCode'] }} | Kelas {{ $d['hospitalClass'] }}) | Batch: {{ optional($selectedImport)->batch_code ?? 'Agregat' }} | Tanggal: {{ now()->format('d/m/Y H:i') }}</p>
     </div>
     <div class="page-tag">HALAMAN 1 dari 12</div>
     <h2>Executive Summary</h2>
@@ -123,9 +123,9 @@
             @forelse($d['highRiskClaims'] as $hc)
                 <tr>
                     <td>{{ $hc->no_sep }}<br><small>{{ $hc->primary_icd10 }} | {{ $hc->inacbg_code }}</small></td>
-                    <td class="text-end"><strong>{{ $hc->riskAssessment?->pending_risk_score }}</strong> ({{ $hc->riskAssessment?->risk_category }})</td>
-                    <td>{{ $hc->riskAssessment?->is_actual_pending ? 'PENDING AKTUAL' : 'PREDIKSI AI' }}<br><small>{{ $hc->riskAssessment?->verification_label }}</small></td>
-                    <td>{{ implode('; ', array_slice($hc->riskAssessment?->risk_factors ?? [], 0, 2)) }}<br><strong>Dok:</strong> {{ implode(', ', array_slice($hc->riskAssessment?->required_documents ?? [], 0, 3)) }}</td>
+                    <td class="text-end"><strong>{{ optional($hc->riskAssessment)->pending_risk_score }}</strong> ({{ optional($hc->riskAssessment)->risk_category }})</td>
+                    <td>{{ optional($hc->riskAssessment)->is_actual_pending ? 'PENDING AKTUAL' : 'PREDIKSI AI' }}<br><small>{{ optional($hc->riskAssessment)->verification_label }}</small></td>
+                    <td>{{ implode('; ', array_slice(optional($hc->riskAssessment)->risk_factors ?? [], 0, 2)) }}<br><strong>Dok:</strong> {{ implode(', ', array_slice(optional($hc->riskAssessment)->required_documents ?? [], 0, 3)) }}</td>
                 </tr>
             @empty
                 <tr><td colspan="4">Tidak ada klaim dengan skor risiko tinggi (&ge; 61).</td></tr>

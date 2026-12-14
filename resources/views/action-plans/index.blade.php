@@ -81,7 +81,7 @@
                                 </td>
                                 <td>
                                     <div class="fw-semibold">{{ $plan->pic }}</div>
-                                    <small class="text-muted">{{ $plan->target_days }} hr (s/d {{ $plan->due_date?->format('d/m/Y') }})</small>
+                                    <small class="text-muted">{{ $plan->target_days }} hr (s/d {{ optional($plan->due_date)->format('d/m/Y') }})</small>
                                 </td>
                                 <td class="text-muted">{{ $plan->success_indicator }}</td>
                                 <td style="min-width:170px;">

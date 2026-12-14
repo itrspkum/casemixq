@@ -19,13 +19,10 @@ class FragmentationNotification extends Model
         'read_at',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'is_read' => 'boolean',
             'read_at' => 'datetime',
         ];
-    }
 
     public function import(): BelongsTo
     {

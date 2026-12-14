@@ -4,18 +4,21 @@ namespace App\Exports;
 
 use App\Services\Casemix\ExecutiveAnalyticsService;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class ExecutiveAnalyticsExport implements Export, WithMultipleSheets
+class ExecutiveAnalyticsExport implements WithMultipleSheets
 {
-    public function __construct(
-        protected ExecutiveAnalyticsService $service,
-        protected array $filters = [],
-    ) {}
+    protected ExecutiveAnalyticsService $service;
+    protected array $filters;
+
+    public function __construct(ExecutiveAnalyticsService $service, array $filters = [])
+    {
+        $this->service = $service;
+        $this->filters = $filters;
+    }
 
     public function sheets(): array
     {
@@ -36,10 +39,14 @@ class ExecutiveAnalyticsExport implements Export, WithMultipleSheets
 
 class ExecutiveOppRiskSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(
-        protected Collection $recBuckets,
-        protected array $summary,
-    ) {}
+    protected Collection $recBuckets;
+    protected array $summary;
+
+    public function __construct(Collection $recBuckets, array $summary)
+    {
+        $this->recBuckets = $recBuckets;
+        $this->summary = $summary;
+    }
 
     public function title(): string
     {
@@ -81,10 +88,14 @@ class ExecutiveOppRiskSheet implements FromCollection, WithHeadings, WithTitle
 
 class ExecutiveDpjpOccupancySheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(
-        protected Collection $dpjpPerformance,
-        protected Collection $occupancyByClass,
-    ) {}
+    protected Collection $dpjpPerformance;
+    protected Collection $occupancyByClass;
+
+    public function __construct(Collection $dpjpPerformance, Collection $occupancyByClass)
+    {
+        $this->dpjpPerformance = $dpjpPerformance;
+        $this->occupancyByClass = $occupancyByClass;
+    }
 
     public function title(): string
     {
@@ -134,10 +145,14 @@ class ExecutiveDpjpOccupancySheet implements FromCollection, WithHeadings, WithT
 
 class ExecutiveLosPatternSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(
-        protected Collection $losBuckets,
-        protected Collection $bySeverity,
-    ) {}
+    protected Collection $losBuckets;
+    protected Collection $bySeverity;
+
+    public function __construct(Collection $losBuckets, Collection $bySeverity)
+    {
+        $this->losBuckets = $losBuckets;
+        $this->bySeverity = $bySeverity;
+    }
 
     public function title(): string
     {
@@ -186,10 +201,14 @@ class ExecutiveLosPatternSheet implements FromCollection, WithHeadings, WithTitl
 
 class ExecutiveDiagnosisProcedureSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(
-        protected Collection $topDiagnoses,
-        protected Collection $topProcedures,
-    ) {}
+    protected Collection $topDiagnoses;
+    protected Collection $topProcedures;
+
+    public function __construct(Collection $topDiagnoses, Collection $topProcedures)
+    {
+        $this->topDiagnoses = $topDiagnoses;
+        $this->topProcedures = $topProcedures;
+    }
 
     public function title(): string
     {

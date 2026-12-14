@@ -55,11 +55,17 @@
             <tbody>
                 @foreach($data['rows'] as $row)
                     @php
-                        $badge = match($row['status']) {
-                            'SESUAI' => 'success',
-                            'UNDER_CODE' => 'danger',
-                            default => 'warning text-dark',
-                        };
+                        switch ($row['status']) {
+                            case 'SESUAI':
+                                $badge = 'success';
+                                break;
+                            case 'UNDER_CODE':
+                                $badge = 'danger';
+                                break;
+                            default:
+                                $badge = 'warning text-dark';
+                                break;
+                        }
                     @endphp
                     <tr>
                         <td>

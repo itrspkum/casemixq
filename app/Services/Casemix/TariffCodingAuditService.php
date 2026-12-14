@@ -275,64 +275,71 @@ class TariffCodingAuditService
 
     protected function categoryConfig(string $key): array
     {
-        return match ($key) {
-            'surgery' => [
+        switch ($key) {
+            case 'surgery':
+                return [
                 'title' => 'Bedah / Operasi',
                 'billing_fields' => ['surgical_amt'],
                 'billing_labels' => ['Prosedur Bedah'],
                 'proc_prefixes' => ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51', '52', '53', '54', '55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65', '66', '67', '68', '69', '70', '71', '72', '73', '74', '75', '76', '77', '78', '79', '80', '81', '82', '83', '84', '85', '86'],
                 'exclude_prefixes' => ['39.95', '86.07'], // HD non-bedah
                 'extra_indicator' => null,
-            ],
-            'non_surgery' => [
+            ];
+            case 'non_surgery':
+                return [
                 'title' => 'Prosedur Non-Bedah',
                 'billing_fields' => ['procedure_amt', 'rehab_amt'],
                 'billing_labels' => ['Prosedur Non-Bedah', 'Rehabilitasi'],
                 'proc_prefixes' => ['39.95', '89', '92', '93', '94', '95', '96', '97', '98', '99'],
                 'exclude_prefixes' => ['99.0'], // dipisahkan ke Pelayanan Darah
                 'extra_indicator' => null,
-            ],
-            'laboratory' => [
+            ];
+            case 'laboratory':
+                return [
                 'title' => 'Laboratorium (Mikroskopik/Lab)',
                 'billing_fields' => ['laboratory_amt'],
                 'billing_labels' => ['Laboratorium'],
                 'proc_prefixes' => ['90', '91'],
                 'exclude_prefixes' => [],
                 'extra_indicator' => null,
-            ],
-            'radiology' => [
+            ];
+            case 'radiology':
+                return [
                 'title' => 'Radiologi & Pencitraan',
                 'billing_fields' => ['radiology_amt'],
                 'billing_labels' => ['Radiologi'],
                 'proc_prefixes' => ['87', '88'],
                 'exclude_prefixes' => [],
                 'extra_indicator' => null,
-            ],
-            'blood' => [
+            ];
+            case 'blood':
+                return [
                 'title' => 'Pelayanan Darah (Transfusi)',
                 'billing_fields' => ['blood_amt'],
                 'billing_labels' => ['Pelayanan Darah'],
                 'proc_prefixes' => ['99.0'],
                 'exclude_prefixes' => [],
                 'extra_indicator' => 'has_kantong_darah',
-            ],
-            'device_rent' => [
+            ];
+            case 'device_rent':
+                return [
                 'title' => 'Sewa Alat & Alat Khusus',
                 'billing_fields' => ['device_rent_amt', 'device_amt'],
                 'billing_labels' => ['Sewa Alat', 'Alat Kesehatan'],
                 'proc_prefixes' => ['96.7', '39.95', '37.7', '81.5'],
                 'exclude_prefixes' => [],
                 'extra_indicator' => 'has_ventilator',
-            ],
-            default => [
+            ];
+            default:
+                return [
                 'title' => 'Prosedur Umum',
                 'billing_fields' => ['procedure_amt'],
                 'billing_labels' => ['Prosedur'],
                 'proc_prefixes' => [],
                 'exclude_prefixes' => [],
                 'extra_indicator' => null,
-            ],
-        };
+            ];
+        }
     }
 
     protected function extractContext(CasemixClaim $claim): array

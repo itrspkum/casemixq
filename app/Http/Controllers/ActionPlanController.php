@@ -16,7 +16,7 @@ class ActionPlanController extends Controller
         $query = ClaimActionPlan::with(['import', 'creator', 'updater']);
 
         if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
+            $query->where('status', (string) $request->input('status'));
         }
 
         $plans = $query->latest()->paginate(20)->withQueryString();
@@ -51,13 +51,7 @@ class ActionPlanController extends Controller
             'created_by' => $request->user()->id,
         ]));
 
-        $audit->log(
-            action: 'action_plan_created',
-            entityType: 'ClaimActionPlan',
-            entityId: $plan->id,
-            description: "Rencana tindak lanjut baru dibuat: {$plan->title} (PIC: {$plan->pic}).",
-            request: $request,
-        );
+        $audit->log('action_plan_created', 'ClaimActionPlan', $plan->id, null, "Rencana tindak lanjut baru dibuat: {$plan->title} (PIC: {$plan->pic}).", null, null, null, $request);
 
         return back()->with('success', 'Rencana tindak lanjut berhasil ditambahkan.');
     }
@@ -76,15 +70,7 @@ class ActionPlanController extends Controller
             'updated_by' => $request->user()->id,
         ]);
 
-        $audit->log(
-            action: 'action_plan_updated',
-            entityType: 'ClaimActionPlan',
-            entityId: $actionPlan->id,
-            description: "Status Action Plan '{$actionPlan->title}' diubah dari {$old} ke {$validated['status']}.",
-            oldValues: ['status' => $old],
-            newValues: ['status' => $validated['status']],
-            request: $request,
-        );
+        $audit->log('action_plan_updated', 'ClaimActionPlan', $actionPlan->id, null, "Status Action Plan '{$actionPlan->title}' diubah dari {$old} ke {$validated['status']}.", ['status' => $old], ['status' => $validated['status']], null, $request);
 
         return back()->with('success', 'Status monitoring Action Plan diperbarui.');
     }

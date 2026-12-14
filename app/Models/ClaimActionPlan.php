@@ -24,12 +24,9 @@ class ClaimActionPlan extends Model
         'updated_by',
     ];
 
-    protected function casts(): array
-    {
-        return [
+    protected $casts = [
             'due_date' => 'date',
         ];
-    }
 
     public function import(): BelongsTo
     {

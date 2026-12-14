@@ -72,8 +72,8 @@ class VisitLosAnalysisService
         $postRiClaimIds = [];
 
         foreach ($patientBuckets as $pKey => $pClaims) {
-            $riClaims = $pClaims->where('jenis_pelayanan', 'RI')->sortBy(fn ($c) => ($c->admission_date ?? $c->service_date)?->format('Y-m-d') ?? '9999-99-99')->values();
-            $rjClaims = $pClaims->where('jenis_pelayanan', 'RJ')->sortBy(fn ($c) => $c->service_date?->format('Y-m-d') ?? '9999-99-99')->values();
+            $riClaims = $pClaims->where('jenis_pelayanan', 'RI')->sortBy(fn ($c) => optional(($c->admission_date ?? $c->service_date))->format('Y-m-d') ?? '9999-99-99')->values();
+            $rjClaims = $pClaims->where('jenis_pelayanan', 'RJ')->sortBy(fn ($c) => optional($c->service_date)->format('Y-m-d') ?? '9999-99-99')->values();
 
             // A. Readmisi Rawat Inap <= 30 hari
             for ($i = 1; $i < $riClaims->count(); $i++) {
@@ -180,9 +180,9 @@ class VisitLosAnalysisService
 
             // Radar Berkas Berisiko (skor gabungan multi-faktor)
             $radarSignals = [];
-            $radarScore = (int) ($claim->riskAssessment?->pending_risk_score ?? 0);
+            $radarScore = (int) (optional($claim->riskAssessment)->pending_risk_score ?? 0);
 
-            if ($claim->fragmentationVisit?->status_color === 'red') {
+            if (optional($claim->fragmentationVisit)->status_color === 'red') {
                 $radarScore += 25;
                 $radarSignals[] = 'Fragmentasi RJ ≤ 7 hr';
             }
@@ -198,11 +198,11 @@ class VisitLosAnalysisService
                 $radarScore += 15;
                 $radarSignals[] = 'Konsul Internal';
             }
-            if ($claim->purification?->is_holiday_sep) {
+            if (optional($claim->purification)->is_holiday_sep) {
                 $radarScore += 20;
                 $radarSignals[] = 'SEP Hari Libur';
             }
-            if ($claim->purification?->is_duplicate) {
+            if (optional($claim->purification)->is_duplicate) {
                 $radarScore += 30;
                 $radarSignals[] = 'Duplikasi SEP';
             }
@@ -332,7 +332,7 @@ class VisitLosAnalysisService
             ->map(fn (CasemixClaim $c) => [
                 'claim' => $c,
                 'issue' => "Severity I (Ringan) tetapi dirawat {$c->los_days} hari — cek kemungkinan komorbiditas/komplikasi (CC/MCC) belum terkode.",
-                'potential_gain' => (float) ($c->financialAnalysis?->potential_after_verification ?? 0),
+                'potential_gain' => (float) (optional($c->financialAnalysis)->potential_after_verification ?? 0),
             ])->values();
 
         // B. LOS Rendah (<= 2 hari RI) dengan Keparahan Berat (Severity II atau III) -> risiko audit BPJS!

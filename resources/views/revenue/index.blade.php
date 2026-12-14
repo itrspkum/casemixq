@@ -239,8 +239,8 @@
                             @endif
                         </td>
                         <td class="text-end">
-                            <div class="fw-bold text-primary">Rp {{ number_format($fin?->potential_after_verification ?? 0, 0, ',', '.') }}</div>
-                            <small class="text-muted">{{ $fin?->recommended_review_type ?? '-' }}</small>
+                            <div class="fw-bold text-primary">Rp {{ number_format(optional($fin)->potential_after_verification ?? 0, 0, ',', '.') }}</div>
+                            <small class="text-muted">{{ optional($fin)->recommended_review_type ?? '-' }}</small>
                         </td>
                     </tr>
                 @empty

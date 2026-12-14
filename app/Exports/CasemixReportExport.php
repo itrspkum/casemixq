@@ -6,15 +6,19 @@ use App\Models\CasemixClaim;
 use App\Models\ClaimActionPlan;
 use App\Models\ClaimOptimizationStrategy;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\Export;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithTitle;
 
-class CasemixReportExport implements Export, WithMultipleSheets
+class CasemixReportExport implements WithMultipleSheets
 {
-    public function __construct(protected ?int $importId = null) {}
+    protected ?int $importId;
+
+    public function __construct(?int $importId = null)
+    {
+        $this->importId = $importId;
+    }
 
     public function sheets(): array
     {
@@ -29,7 +33,12 @@ class CasemixReportExport implements Export, WithMultipleSheets
 
 class ClaimsAnalysisSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected ?int $importId = null) {}
+    protected ?int $importId;
+
+    public function __construct(?int $importId = null)
+    {
+        $this->importId = $importId;
+    }
 
     public function title(): string
     {
@@ -86,7 +95,12 @@ class ClaimsAnalysisSheet implements FromCollection, WithHeadings, WithTitle
 
 class PendingRiskSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected ?int $importId = null) {}
+    protected ?int $importId;
+
+    public function __construct(?int $importId = null)
+    {
+        $this->importId = $importId;
+    }
 
     public function title(): string
     {
@@ -115,21 +129,26 @@ class PendingRiskSheet implements FromCollection, WithHeadings, WithTitle
             ->get()
             ->map(fn (CasemixClaim $c) => [
                 $c->no_sep,
-                $c->riskAssessment?->pending_risk_score ?? 0,
-                $c->riskAssessment?->risk_category ?? 'RENDAH',
-                $c->riskAssessment?->is_actual_pending ? 'YA (Pending Aktual)' : 'TIDAK (Prediksi AI)',
-                $c->riskAssessment?->verification_label ?? 'PERLU VERIFIKASI REKAM MEDIS',
-                implode(' | ', $c->riskAssessment?->risk_factors ?? []),
-                implode(', ', $c->riskAssessment?->required_documents ?? []),
-                $c->riskAssessment?->prevention_recommendation ?? '-',
-                $c->riskAssessment?->priority ?? 'SEDANG',
+                optional($c->riskAssessment)->pending_risk_score ?? 0,
+                optional($c->riskAssessment)->risk_category ?? 'RENDAH',
+                optional($c->riskAssessment)->is_actual_pending ? 'YA (Pending Aktual)' : 'TIDAK (Prediksi AI)',
+                optional($c->riskAssessment)->verification_label ?? 'PERLU VERIFIKASI REKAM MEDIS',
+                implode(' | ', optional($c->riskAssessment)->risk_factors ?? []),
+                implode(', ', optional($c->riskAssessment)->required_documents ?? []),
+                optional($c->riskAssessment)->prevention_recommendation ?? '-',
+                optional($c->riskAssessment)->priority ?? 'SEDANG',
             ]);
     }
 }
 
 class RevenueOptimizationSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected ?int $importId = null) {}
+    protected ?int $importId;
+
+    public function __construct(?int $importId = null)
+    {
+        $this->importId = $importId;
+    }
 
     public function title(): string
     {
@@ -159,22 +178,27 @@ class RevenueOptimizationSheet implements FromCollection, WithHeadings, WithTitl
             ->get()
             ->map(fn (CasemixClaim $c) => [
                 $c->no_sep,
-                (float) ($c->financialAnalysis?->current_claim_value ?? 0),
-                (float) ($c->financialAnalysis?->approved_value ?? 0),
-                (float) ($c->financialAnalysis?->actual_pending_value ?? 0),
-                (float) ($c->financialAnalysis?->potential_revenue_loss ?? 0),
-                (float) ($c->financialAnalysis?->conservative_optimization ?? 0),
-                (float) ($c->financialAnalysis?->moderate_optimization ?? 0),
-                (float) ($c->financialAnalysis?->potential_after_verification ?? 0),
-                $c->financialAnalysis?->recommended_review_type ?? '-',
-                $c->financialAnalysis?->basis_notes ?? '-',
+                (float) (optional($c->financialAnalysis)->current_claim_value ?? 0),
+                (float) (optional($c->financialAnalysis)->approved_value ?? 0),
+                (float) (optional($c->financialAnalysis)->actual_pending_value ?? 0),
+                (float) (optional($c->financialAnalysis)->potential_revenue_loss ?? 0),
+                (float) (optional($c->financialAnalysis)->conservative_optimization ?? 0),
+                (float) (optional($c->financialAnalysis)->moderate_optimization ?? 0),
+                (float) (optional($c->financialAnalysis)->potential_after_verification ?? 0),
+                optional($c->financialAnalysis)->recommended_review_type ?? '-',
+                optional($c->financialAnalysis)->basis_notes ?? '-',
             ]);
     }
 }
 
 class StrategyAndActionSheet implements FromCollection, WithHeadings, WithTitle
 {
-    public function __construct(protected ?int $importId = null) {}
+    protected ?int $importId;
+
+    public function __construct(?int $importId = null)
+    {
+        $this->importId = $importId;
+    }
 
     public function title(): string
     {
